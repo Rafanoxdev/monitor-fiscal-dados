@@ -1,8 +1,8 @@
 {
- "atualizado": "2026-12-13T21:53:51+00:00",
+ "atualizado": "2026-12-13T21:58:51+00:00",
  "principal": "producao",
  "fonte": "portal_nacional",
- "verificado_portal": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 13/12/2026 18:53:29 - WebServices Versão 4.00",
+ "verificado_portal": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 13/12/2026 18:58:30 - WebServices Versão 4.00",
  "producao": {
   "NFe": {
    "AM": {
@@ -16,10 +16,10 @@
     "retorno": ""
    },
    "BA": {
-    "status": "normal",
-    "nivel": 1,
+    "status": "lento",
+    "nivel": 2,
     "ms": null,
-    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "msg": "Autorização: amarela · Status do serviço: amarela (Portal Nacional)",
     "autorizador": "SEFAZ BA",
     "tmed": null,
     "obs": "Tempo médio no portal: -",
