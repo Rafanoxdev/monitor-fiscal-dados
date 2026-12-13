@@ -1,0 +1,280 @@
+{
+ "atualizado": "2026-12-13T16:16:44+00:00",
+ "principal": "producao",
+ "fonte": "portal_nacional",
+ "verificado_portal": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 13/12/2026 13:16:14 - WebServices Versão 4.00",
+ "producao": {
+  "NFe": {
+   "AM": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ AM",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "BA": {
+    "status": "erro",
+    "nivel": 5,
+    "ms": null,
+    "msg": "Autorização: vermelha · Status do serviço: vermelha (Portal Nacional)",
+    "autorizador": "SEFAZ BA",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "GO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ GO",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "MG": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ MG",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "MS": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ MS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "MT": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ MT",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "PE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ PE",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "PR": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ PR",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "RS": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ RS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "SP": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SEFAZ SP",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "MA": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVAN",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "AC": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "AL": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "AP": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "CE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "DF": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "ES": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "PA": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "PB": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "PI": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "RJ": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "RN": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "RO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "RR": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "SC": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "SE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   },
+   "TO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": null,
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
+    "autorizador": "SVRS",
+    "tmed": null,
+    "obs": "Tempo médio no portal: -",
+    "retorno": ""
+   }
+  }
+ }
+}
