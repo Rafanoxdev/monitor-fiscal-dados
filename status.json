@@ -1,10 +1,10 @@
 {
- "atualizado": "2026-12-14T14:34:37+00:00",
+ "atualizado": "2026-12-14T14:39:37+00:00",
  "principal": "producao",
  "fonte": "portais nacionais",
  "verificado_portal": {
-  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 11:33:46 - WebServices Versão 4.00",
-  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 14/12/2026 11:34:38"
+  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 11:38:40 - WebServices Versão 4.00",
+  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 14/12/2026 11:38:50"
  },
  "falhas": {
   "nfe-homologacao": "nfe-homologacao: o portal não atualiza desde 03/12/2026 10:21"
@@ -92,10 +92,10 @@
     "retorno": ""
    },
    "RS": {
-    "status": "lento",
-    "nivel": 2,
+    "status": "normal",
+    "nivel": 1,
     "ms": null,
-    "msg": "Autorização: amarela · Status do serviço: amarela (portal nacional)",
+    "msg": "Autorização: verde · Status do serviço: verde (portal nacional)",
     "autorizador": "SEFAZ RS",
     "tmed": null,
     "obs": "",
