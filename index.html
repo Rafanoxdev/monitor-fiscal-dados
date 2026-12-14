@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor SEFAZ Brasil</title>
+<meta name="claude:search" content="Sala de situação dos serviços da SEFAZ (NF-e, NFC-e, CT-e, MDF-e): mapa do Brasil em tela cheia em que cada estado muda de verde a vermelho conforme a situação do serviço, com menu de camadas, painel de alertas ativos, detalhe por estado e linha do tempo para rever as últimas verificações. Lembra um painel de alertas de desastres ou um NOC, em tema escuro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d1c24;--panel:#11232c;--panel2:#183039;--line:#24404b;--ink:#eaf2f2;--muted:#93aab0;--sea:#0a161d;--acc:#d6127e;--sel:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:800}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.muted{color:var(--muted)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>window.MONITOR_API='https://raw.githubusercontent.com/Rafanoxdev/monitor-fiscal-dados/main/status.json';window.MONITOR_SO_REAL=true;</script>
+<style>#acct{display:none!important}#s-dados details{display:none!important}#simb{display:none!important}</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--acc);display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+header h1{font-size:clamp(18px,2.2vw,24px)}
+#upd{font-size:13px;color:var(--muted)}
+.hsp{flex:1}
+.envtab{display:inline-flex;background:var(--sea);border:1px solid var(--line);border-radius:99px;padding:3px}
+.envtab button{padding:7px 14px;border-radius:99px;min-height:36px;font-size:14px;color:var(--muted)}
+.envtab button.on{background:var(--ink);color:var(--bg);font-weight:600}
+#envnote[hidden]{display:none}
+#envnote{display:inline-block;margin-top:8px;background:#6f8cff;color:#0a161d;font-weight:600;font-size:13px;border-radius:99px;padding:4px 12px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px}
+.live i{width:9px;height:9px;border-radius:50%;background:#2fbf71;box-shadow:0 0 10px #2fbf71;animation:pl 1.6s infinite}
+.live.off i{background:var(--muted);box-shadow:none;animation:none}
+@keyframes pl{50%{opacity:.3}}
+.body{display:grid;grid-template-columns:auto minmax(0,1fr) 360px;min-height:0}
+@media(max-width:1000px){.app{height:auto}.body{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="app">
+<header>
+ <div class="logo" aria-hidden="true">S</div>
+ <div><h1>Sala de situação fiscal</h1><div id="upd">Carregando…</div></div>
+ <div class="hsp"></div>
+ <div class="envtab" role="tablist" aria-label="Ambiente"><button role="tab" data-env="producao" class="on" aria-selected="true">Produção</button><button role="tab" data-env="homologacao" aria-selected="false">Homologação</button></div>
+ <button class="live" id="acct" aria-haspopup="dialog"><span id="acctxt">Entrar</span></button>
+ <button class="live" id="live"><i></i><span id="livetxt">Ao vivo</span></button>
+</header>
+<div class="body">
+
+<style>
+.side{display:flex;min-height:0;border-right:1px solid var(--line);background:var(--panel)}
+.rail{display:flex;flex-direction:column;gap:4px;padding:8px 6px;border-right:1px solid var(--line)}
+.rail button{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.rail button:hover,.rail button.on{background:var(--panel2)}
+.rail svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu{width:290px;overflow:auto;padding:14px 14px 30px}
+.side.closed .menu{display:none}
+.menu section{padding:12px 0;border-bottom:1px solid var(--line)}
+.menu h3{font-size:14px;margin-bottom:8px;color:var(--muted);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);border-radius:99px;padding:7px 13px;min-height:40px;font-size:15px}
+.opt.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+#q{width:100%;min-height:44px;background:var(--sea);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
+.tg{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.tg input{width:18px;height:18px;accent-color:var(--acc)}
+.leg{display:grid;gap:4px}
+.leg button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px 8px;border-radius:8px;min-height:38px;font-size:15px}
+.leg button:hover,.leg button.on{background:var(--panel2)}
+.leg i{width:14px;height:14px;border-radius:4px}
+.leg b{font-variant-numeric:tabular-nums}
+.grad{height:12px;border-radius:99px;background:linear-gradient(90deg,hsl(140 60% 45%),hsl(55 75% 50%),hsl(20 80% 52%),hsl(0 75% 48%));margin:4px 0}
+.gl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.rk{display:grid;gap:2px}
+.rk button{display:grid;grid-template-columns:34px minmax(0,1fr) 62px;gap:8px;align-items:center;padding:5px 6px;border-radius:7px;font-size:14px;text-align:left;min-height:34px}
+.rk button:hover{background:var(--panel2)}
+.rk .t{height:8px;border-radius:99px;background:var(--sea);overflow:hidden}.rk .t i{display:block;height:100%}
+.rk .n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{font-size:14px;color:var(--muted)}
+pre{background:var(--sea);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;overflow-x:auto}
+textarea{width:100%;min-height:110px;background:var(--sea);border:1px solid var(--line);border-radius:8px;padding:8px;font:13px ui-monospace,Menlo,monospace;color:var(--ink)}
+#msg{font-size:13px;color:var(--muted)}
+@media(max-width:1000px){.side{border-right:0;border-bottom:1px solid var(--line);order:2}.rail{display:none}.menu{width:100%}.side.closed .menu{display:block}}
+</style>
+<aside class="side" id="side">
+ <nav class="rail" aria-label="Menu">
+  <button id="tgl" class="on" title="Mostrar ou ocultar o menu" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button data-go="s-busca" title="Buscar estado"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
+  <button data-go="s-camadas" title="Camadas"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  <button data-go="s-legenda" title="Legenda"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="6" cy="17" r="2"/><path d="M11 7h9M11 17h9"/></svg></button>
+  <button data-go="s-ranking" title="Ranking"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
+  <button data-go="s-dados" title="Conectar dados"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
+ </nav>
+ <div class="menu" id="menu">
+  <section id="s-busca"><h3>Buscar estado</h3><input id="q" list="ufl" placeholder="Digite um estado ou UF" autocomplete="off"><datalist id="ufl"></datalist><button class="opt geo" id="geo1" style="margin-top:8px">📍 Usar minha localização</button></section>
+  <section id="s-camadas">
+   <h3>Documento</h3><div class="opts" id="docs"></div>
+   <h3 style="margin-top:14px">Colorir por</h3><div class="opts" id="modes"><button class="opt" data-v="status">Status</button><button class="opt" data-v="tempo">Tempo de resposta</button><button class="opt" data-v="risco">Risco previsto</button></div>
+   <h3 style="margin-top:14px">Camadas</h3>
+   <label class="tg"><input type="checkbox" id="c-lbl" checked> Siglas dos estados</label>
+   <label class="tg"><input type="checkbox" id="c-grp" checked> Destacar o autorizador ao passar o mouse</label>
+   <label class="tg"><input type="checkbox" id="c-pulse" checked> Pulsar estados em erro</label>
+   <label class="tg"><input type="checkbox" id="c-mine" checked> Contornar os estados que eu monitoro</label>
+  </section>
+  <section id="s-legenda"><h3>Legenda</h3><div id="legend"></div><p class="muted" style="font-size:13px;margin:6px 0 0">Clique numa linha para destacar só esses estados.</p></section>
+  <section id="s-ranking"><h3>Ranking agora</h3><div class="rk" id="rank"></div></section>
+  <section id="s-dados">
+   <details>
+    <summary>Conectar dados reais</summary>
+    <p>O navegador não consulta a SEFAZ diretamente: o serviço de status exige certificado digital A1. Um backend (por exemplo em Python) consulta cada autorizador e entrega um JSON assim:</p>
+<pre>{"NFe":{"SP":{"status":"normal","ms":320},
+ "BA":{"status":"erro","ms":140,
+  "msg":"cStat 108 - Serviço paralisado"}}}</pre>
+    <p>Documentos: NFe, NFCe, CTe, MDFe, NFSe. Status: normal, lento, mlento, erro, timeout, agendado. Cole abaixo para testar.</p>
+    <label class="opt" style="display:inline-flex;align-items:center;cursor:pointer;margin-bottom:8px">Abrir status.json do coletor<input type="file" id="fjson" accept=".json,application/json" hidden></label>
+    <textarea id="paste" spellcheck="false" aria-label="JSON com o status dos serviços"></textarea>
+    <div class="opts" style="margin-top:8px"><button class="opt on" id="apply">Aplicar</button><button class="opt" id="reset">Voltar à simulação</button></div>
+    <p id="msg"></p>
+   </details>
+  </section>
+  <div class="ad" id="ad-lateral" hidden><span>Publicidade</span><div class="adbox"></div></div>
+  <nav class="inst" aria-label="Institucional"><button data-info="sobre">Sobre o monitor</button><button data-info="privacidade">Privacidade</button><a id="lk-guias" href="#" hidden>Guias</a><a id="lk-contato" href="#" hidden>Contato</a></nav>
+  <p class="muted" style="font-size:12px;margin-top:12px">Dados coletados automaticamente do serviço público de status de cada autorizador. Divisão por autorizador conferida em dezembro de 2026 no Portal Nacional da NF-e. NFS-e: Sefin Nacional e ADN são únicos para o país; o status por estado soma os sistemas próprios dos municípios.</p>
+ </div>
+</aside>
+
+<style>
+.mapw{position:relative;min-height:0;background:radial-gradient(120% 90% at 50% 45%,#12303b 0%,var(--sea) 75%);overflow:hidden}
+@media(max-width:1000px){.mapw{height:68vh;order:1}}
+#map{position:absolute;left:0;right:64px;top:110px;bottom:104px;width:calc(100% - 64px);height:calc(100% - 214px);display:block;touch-action:none;cursor:grab}
+@media(max-width:600px){#map{right:0;width:100%;top:84px}}
+#map.drag{cursor:grabbing}
+#map path{stroke:var(--sea);stroke-width:1.4;vector-effect:non-scaling-stroke;transition:fill .5s,opacity .3s;cursor:pointer}
+#map path.grp{stroke:#fff;stroke-width:1.6;stroke-dasharray:4 3}
+#map path.mine{stroke:#ffd34d;stroke-width:2.4;stroke-dasharray:none}
+#map path.sel{stroke:var(--sel);stroke-width:3.5;stroke-dasharray:none}
+#map path.dim{opacity:.18}
+#map path.pulse{animation:pu 1.4s infinite}
+@keyframes pu{50%{opacity:.55}}
+#map text{font:800 15px Overpass,sans-serif;fill:#0a161d;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+#map text.out{fill:var(--ink);font-weight:600}
+#map text.df{font-size:11px;fill:var(--ink);stroke:#0a161d;stroke-width:3px;paint-order:stroke}
+#map line{stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke}
+#map.nolbl text,#map.nolbl line{display:none}
+.mtitle{position:absolute;left:16px;top:14px;right:16px;pointer-events:none}
+#headline{font-size:clamp(24px,3.2vw,40px);max-width:20ch;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#hsub{font-size:15px;color:var(--muted);margin-top:4px}
+.zoom{position:absolute;right:14px;bottom:96px;display:grid;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.zoom button{width:44px;height:44px;border-radius:9px;font-size:22px;font-weight:600}
+.zoom button:hover{background:var(--panel2)}
+.zoom button#zr{font-size:12px;line-height:1.1}
+.tl{position:absolute;left:14px;right:14px;bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.tl button{border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px;font-size:14px;white-space:nowrap}
+.tl button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.track{display:grid;gap:4px}
+.ticks{display:flex;gap:1px;height:10px}
+.ticks i{flex:1;border-radius:1px}
+#tr{width:100%;accent-color:var(--acc);margin:0;height:24px}
+.tlab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#eaf2f2;color:#0a161d;border-radius:10px;padding:8px 11px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:250px}
+#tip b{display:block}
+</style>
+<main class="mapw" id="mapw">
+ <svg id="map" viewBox="-6 6 820 800" role="group" aria-label="Mapa do Brasil por estado"></svg>
+ <div class="mtitle"><h2 id="headline"></h2><div id="hsub"></div><div id="envnote" hidden>Ambiente de homologação (testes): não reflete a emissão real</div></div>
+ <div class="zoom"><button id="zi" aria-label="Aproximar">+</button><button id="zo" aria-label="Afastar">−</button><button id="zr" aria-label="Mapa inicial">Mapa<br>inicial</button></div>
+ <div class="tl">
+  <button id="play" aria-label="Reproduzir as últimas verificações">▶ Reproduzir</button>
+  <div class="track"><div class="ticks" id="ticks" aria-hidden="true"></div><input type="range" id="tr" min="0" max="59" value="59" aria-label="Momento da verificação"><div class="tlab"><span id="tl0"></span><span id="tlc"></span><span>agora</span></div></div>
+  <button id="now" class="on">Agora</button>
+ </div>
+</main>
+
+<style>
+.right{border-left:1px solid var(--line);background:var(--panel);overflow:auto;min-height:0}
+@media(max-width:1000px){.right{border-left:0;order:1;overflow:visible}}
+.rh{padding:16px 16px 10px;position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
+.rh h2{font-size:22px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.lv div{border-radius:10px;padding:8px 10px;color:#0a161d}
+.lv b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.lv span{font-size:13px;font-weight:600}
+.al{list-style:none;margin:0;padding:10px 12px 20px;display:grid;gap:8px}
+.al button{display:grid;grid-template-columns:6px minmax(0,1fr);gap:12px;width:100%;text-align:left;background:var(--panel2);border-radius:12px;padding:12px 12px 12px 0;overflow:hidden}
+.al button:hover{filter:brightness(1.12)}
+.al .c{border-radius:0 4px 4px 0}
+.al b{display:block;font-size:16px}
+.al small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.al .ufs{font-size:14px;margin-top:4px}
+.empty{padding:20px 16px;color:var(--muted)}
+.fd{padding:4px 16px 24px}
+.fd h3{font-size:15px;margin:10px 0 6px;color:var(--muted);font-weight:600}
+.fd ul:not(.al) li{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+.fd ul{list-style:none;margin:0;padding:0}
+.fd time{color:var(--muted);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px}
+/* detalhe */
+.det{padding:14px 16px 26px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:15px;color:var(--muted)}
+.back:hover{color:var(--ink)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:4px}
+#dname{font-size:clamp(26px,3vw,34px)}
+.chip{display:inline-flex;padding:5px 12px;border-radius:99px;font-weight:800;font-size:14px;color:#0a161d;white-space:nowrap}
+#dauth{font-size:14px;color:var(--muted);margin:4px 0 0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.figs div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.figs b{display:block;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--muted)}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ct h3{font-size:15px}
+.seg{display:inline-flex;background:var(--sea);border-radius:9px;padding:3px}
+.seg button{padding:5px 11px;border-radius:7px;font-size:14px;min-height:34px}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:600}
+#chart{width:100%;height:190px;display:block;margin-top:6px}
+#chart text{font:12px Overpass,sans-serif;fill:var(--muted)}
+.strip{display:flex;gap:1px;height:12px;margin:6px 0 2px}
+.strip i{flex:1;border-radius:1px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:5px 6px 5px 0;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.det h4{margin:16px 0 2px;font-size:15px}
+.hm{display:grid;grid-template-columns:30px repeat(24,minmax(0,1fr));gap:2px;font-size:11px;color:var(--muted);margin-top:6px}
+.hm i{aspect-ratio:1;border-radius:2px}.hm i.now{outline:2px solid #fff;outline-offset:-1px}
+.hm span{line-height:1;align-self:center}
+.fc{display:grid;gap:4px;margin-top:6px}
+.fc div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
+.fc .t{height:10px;border-radius:99px;background:var(--sea);overflow:hidden}.fc .t i{display:block;height:100%}
+.fc .n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.src{display:inline-block;font-size:12px;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px;background:var(--panel2);color:var(--muted)}
+.simb{margin-top:16px;border:1px solid var(--acc);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:42px;font-size:15px}
+.simb:hover{background:var(--acc)}
+</style>
+<aside class="right" id="right" aria-live="polite"></aside>
+
+</div>
+</div>
+<style>
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(4,10,14,.7)}
+.dl{padding:20px;overflow:auto;max-height:calc(100dvh - 26px)}
+.dl h2{font-size:26px;margin-bottom:4px}
+.dl .x{float:right;width:44px;height:44px;border-radius:10px;font-size:22px;margin:-8px -8px 0 0}
+.dl .x:hover{background:var(--panel2)}
+.dl label.f{display:block;font-size:14px;color:var(--muted);margin:14px 0 4px}
+.dl input[type=email],.dl input[type=password],.dl select{width:100%;min-height:44px;background:var(--sea);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px}
+.dl .go{background:var(--acc);color:#fff;border-radius:99px;padding:10px 20px;min-height:44px;font-weight:600;margin-top:16px}
+.dl .go:hover{filter:brightness(1.1)}
+.dl .lnk{color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.demo{font-size:13px;color:var(--muted);background:var(--sea);border-radius:10px;padding:8px 12px;margin-top:12px}
+.dl h3{font-size:16px;margin:20px 0 8px}
+.ufg{display:grid;gap:8px}
+.ufg div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.ufg b{font-size:13px;color:var(--muted);font-weight:600;width:100%}
+.uf{border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:38px;font-weight:600;font-size:14px}
+.uf.on{background:#ffd34d;color:#0a161d;border-color:#ffd34d}
+.rg{font-size:13px;color:var(--muted);text-decoration:underline;min-height:32px;padding:0 4px}
+.pv{background:#f4f6f5;color:#14161a;border-radius:12px;padding:14px 16px;font-size:14px;margin-top:8px}
+.pv b{display:block;font-size:15px;margin-bottom:6px}
+.pv small{color:#5b6466}
+.lg{list-style:none;padding:0;margin:6px 0 0;font-size:14px}
+.lg li{padding:6px 0;border-bottom:1px solid var(--line)}
+.lg time{color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;bottom:-20px;background:var(--panel);padding:12px 0 4px;margin-top:12px;border-top:1px solid var(--line)}
+.meu{margin:10px 12px 0;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;gap:6px}
+.meu b{font-size:16px}
+.meu .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.meu small{color:var(--muted);font-size:13px}
+.opt.geo{font-size:14px}
+.todo{background:var(--sea);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px}
+.todo h4{margin:0 0 6px}
+.todo ol{margin:0;padding-left:18px;display:grid;gap:4px}
+.todo small{display:block;color:var(--muted);margin-top:8px}
+.ad{margin:16px 0 4px;border-top:1px solid var(--line);padding-top:8px}
+.ad span{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.inst{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:14px;font-size:13px}
+.inst button,.inst a{color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:32px;font-size:13px}
+.inst button:hover,.inst a:hover{color:var(--ink)}
+.info p{color:var(--ink);font-size:15px;line-height:1.55;margin:10px 0}
+#toast{position:fixed;z-index:20;left:50%;bottom:20px;transform:translateX(-50%);background:#f4f6f5;color:#0a161d;border-radius:12px;padding:12px 16px;max-width:min(460px,calc(100% - 24px));font-size:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#toast b{display:block}
+</style>
+<dialog id="dlg" aria-labelledby="dlt">
+ <div class="dl">
+  <button class="x" id="dx" aria-label="Fechar">×</button>
+  <form id="flogin">
+   <div id="lstep1">
+    <h2 id="dlt">Entrar</h2>
+    <p class="muted" style="margin:0">Sem senha: enviamos um link de acesso para o seu e-mail. Se for a primeira vez, a conta é criada ao abrir o link.</p>
+    <label class="f" for="le">E-mail</label><input type="email" id="le" required autocomplete="email">
+    <label class="tg" style="margin-top:10px;align-items:flex-start"><input type="checkbox" id="lok" required style="margin-top:3px"> <span style="font-size:14px">Aceito receber e-mails do monitor (link de acesso e os avisos que eu escolher). Posso parar de receber ou excluir minha conta a qualquer momento.</span></label>
+    <button class="go" type="submit" id="lgo">Enviar link de acesso</button>
+   </div>
+   <div id="lstep2" hidden>
+    <h2>Confira seu e-mail</h2>
+    <p style="margin:0">Se <b id="lto"></b> puder receber avisos, enviamos um link de acesso para ele. O link vale por <b>15 minutos</b> e só funciona uma vez.</p>
+    <p class="muted" style="font-size:14px">Não chegou? Veja a pasta de spam ou peça outro link.</p>
+    <div class="opts"><button type="button" class="opt" id="lre">Reenviar link</button><button type="button" class="opt" id="lback">Usar outro e-mail</button></div>
+    <div id="ldemomail" hidden><h3>Caixa de entrada (demonstração)</h3><div class="pv"><small>De: Monitor Fiscal · Para: <span id="lto2"></span></small><b>Seu link de acesso ao Monitor Fiscal</b>Clique no botão para entrar. Ele expira em 15 minutos. Se não foi você que pediu, ignore este e-mail.<br><button type="button" class="go" id="lopen" style="margin-top:10px">Entrar no Monitor</button></div></div>
+   </div>
+   <p class="demo" id="ldemo">Modo demonstração: nenhum e-mail é enviado; o link aparece aqui mesmo e as preferências ficam só neste navegador. No servidor próprio, o link chega por e-mail e a sessão fica num cookie protegido.</p>
+  </form>
+  <form id="fpref" hidden>
+   <h2>Meus avisos</h2>
+   <p class="muted" style="margin:0">Conectado como <b id="pme"></b> · <button type="button" class="lnk" id="pout">Sair</button> · <button type="button" class="lnk" id="pdel">Excluir minha conta</button></p>
+   <label class="f" for="pmail">Enviar avisos para</label><input type="email" id="pmail" required>
+   <h3>Documentos</h3><div class="opts" id="pdocs"></div>
+   <h3>Estados</h3>
+   <div class="opts" style="margin-bottom:8px"><button type="button" class="rg" data-rg="all">Todos</button><button type="button" class="rg" data-rg="none">Nenhum</button></div>
+   <div class="ufg" id="pufs"></div>
+   <h3>Quando avisar</h3>
+   <div id="plv"></div>
+   <label class="f" for="pdur">Só avisar se o problema durar pelo menos</label>
+   <select id="pdur"><option value="0">Avisar na hora</option><option value="2">2 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option></select>
+   <label class="tg" style="margin-top:8px"><input type="checkbox" id="pok"> Avisar também quando o serviço voltar ao normal</label>
+   <label class="tg"><input type="checkbox" id="pday"> Resumo diário por e-mail às 8h</label>
+   <label class="tg"><input type="checkbox" id="pquiet"> Não enviar entre 22h e 7h (exceto erros)</label>
+   <h3>Prévia do próximo e-mail</h3><div class="pv" id="ppv"></div>
+   <h3>Avisos disparados</h3><ul class="lg" id="plog"></ul>
+   <p class="demo" id="pdemo">Modo demonstração: os avisos aparecem aqui e na tela, mas nenhum e-mail é enviado. O envio real é feito pelo servidor do monitor.</p>
+   <div class="foot"><span class="muted" id="pmsg" style="font-size:14px"></span><button class="go" type="submit" style="margin:0">Salvar preferências</button></div>
+  </form>
+ </div>
+</dialog>
+<dialog id="dinfo" aria-labelledby="dit"><div class="dl info"><button class="x" id="dix" aria-label="Fechar">×</button><h2 id="dit"></h2><div id="dib"></div></div></dialog>
+<div id="toast" hidden role="status"></div>
+<div id="tip" hidden></div>
+
+<script>
+{
+const P={"AC": "M8,264L26,272L70,283L102,300L143,318L135,325L132,327L129,326L129,328L124,330L122,334L118,333L115,333L111,339L105,342L102,343L101,340L88,339L82,339L79,338L73,341L70,341L67,339L65,340L65,316L67,315L66,311L68,309L66,309L54,319L35,320L36,316L33,315L34,312L32,310L25,308L15,308L19,304L21,300L17,294L14,292L14,289L9,287L7,280L4,278L6,276L0,271L2,269L1,267L3,268L6,266L4,262L8,264Z", "AL": "M744,297L750,298L750,300L740,313L729,325L727,330L725,328L723,328L722,325L717,323L715,320L693,309L692,308L691,307L696,303L700,297L701,300L705,299L710,305L713,305L716,308L717,305L722,307L726,304L730,303L729,302L733,298L738,297L739,298L744,297Z", "AM": "M129,79L130,82L132,83L133,85L134,97L138,95L148,105L153,105L157,101L163,100L164,102L162,106L163,107L166,106L168,101L170,102L172,97L173,98L178,94L179,95L186,89L186,90L185,92L187,93L187,91L191,88L192,81L193,80L200,80L201,78L204,77L205,76L210,77L212,80L218,81L216,88L220,91L223,100L222,110L223,112L224,118L228,127L226,130L226,133L224,135L222,134L222,135L231,142L234,148L239,149L242,152L239,148L241,141L240,139L242,133L247,131L247,130L253,131L256,137L258,138L264,134L263,130L270,115L292,115L292,127L295,129L295,134L301,138L301,141L303,143L306,145L309,142L310,148L321,154L325,154L328,158L334,160L333,163L335,164L338,163L340,164L346,161L339,168L340,169L304,249L300,254L301,258L305,263L306,267L305,269L305,272L302,277L304,283L301,294L303,295L299,296L240,296L237,294L235,295L235,297L232,298L231,296L229,296L228,292L225,292L225,288L223,287L222,288L219,283L215,280L201,279L198,286L194,287L195,292L193,294L191,294L190,299L177,300L175,301L175,305L172,309L170,309L169,305L165,306L165,309L162,308L159,312L155,308L147,308L147,310L145,313L139,316L102,300L70,283L26,272L4,262L7,255L17,250L15,241L20,233L22,223L23,222L26,221L31,216L36,214L41,210L46,209L46,211L48,209L52,209L53,208L59,208L62,204L64,204L65,203L65,204L71,203L72,206L73,207L75,205L76,207L78,206L89,143L85,135L86,133L85,130L76,124L76,109L81,109L83,107L85,107L87,105L90,108L94,107L93,105L94,102L91,99L83,98L83,97L80,98L80,86L86,84L89,86L113,85L111,83L112,81L113,80L117,83L120,79L123,80L127,75L129,79Z", "AP": "M441,40L443,42L443,52L444,59L450,77L455,76L459,84L465,86L466,96L462,106L456,108L451,116L440,122L431,136L431,141L429,143L425,142L424,145L423,143L417,141L417,138L415,137L415,132L413,132L412,126L407,123L404,116L402,112L404,106L398,101L397,95L395,96L395,93L393,93L393,92L389,92L386,90L385,90L384,87L380,85L374,85L372,84L371,78L372,76L370,71L373,71L374,73L378,76L387,75L391,72L391,74L395,75L399,73L401,75L401,77L404,76L407,77L414,70L419,57L426,44L432,39L434,32L439,36L441,40Z", "BA": "M671,291L672,294L680,296L683,299L685,296L686,297L686,300L690,300L689,303L692,308L695,310L696,318L699,320L701,327L698,329L699,334L695,335L691,334L691,338L696,344L696,348L699,350L705,351L708,349L695,373L689,379L686,380L684,379L677,386L678,393L676,395L678,399L675,414L679,437L676,445L672,463L674,474L665,482L663,487L653,480L652,478L653,477L653,475L645,468L647,458L651,458L652,456L650,456L652,451L654,452L655,448L656,449L658,446L660,442L658,440L654,438L652,436L650,436L648,435L646,436L643,433L642,434L641,433L640,434L638,433L635,435L631,435L631,430L622,422L616,424L615,422L613,422L610,421L600,414L594,413L589,416L582,413L583,406L573,405L563,410L563,412L559,415L556,415L551,419L549,419L546,422L542,423L539,425L539,424L542,419L540,417L541,411L541,408L543,407L536,402L537,400L536,399L536,394L538,392L536,391L536,389L540,386L536,387L535,386L535,382L539,378L535,379L536,372L538,370L536,370L534,367L533,361L538,358L534,357L535,353L539,353L532,350L529,345L532,344L533,340L535,338L537,333L544,329L547,325L546,323L549,322L553,329L552,332L555,336L562,339L568,333L573,331L577,333L579,328L581,328L584,322L586,320L585,318L586,317L584,315L582,311L590,305L593,308L599,308L600,310L603,312L604,311L609,310L613,306L621,305L624,300L627,299L630,294L635,294L637,297L639,297L641,302L644,303L642,309L645,310L650,307L652,301L654,302L658,301L659,299L659,297L663,296L663,293L668,291L671,291Z", "CE": "M656,177L671,184L683,193L686,194L695,205L700,208L703,213L709,214L710,217L702,219L697,230L694,233L695,235L692,239L690,242L687,242L684,246L684,248L685,248L682,254L684,256L681,258L681,260L683,261L682,264L685,266L682,273L677,275L677,277L674,277L674,274L670,273L670,271L663,266L652,269L651,267L646,268L650,256L643,253L639,241L639,224L635,221L633,217L634,213L633,211L636,203L635,201L633,201L633,199L632,197L633,194L631,194L630,191L632,190L629,187L633,182L631,178L647,176L656,177Z", "ES": "M643,537L638,546L636,544L632,545L624,542L624,537L621,535L622,533L621,527L623,524L630,524L632,519L634,518L634,513L637,511L637,510L638,509L639,506L639,503L636,501L637,499L633,497L633,496L639,496L639,494L636,493L637,489L634,489L636,483L640,482L642,483L640,479L643,480L647,478L650,479L663,487L662,494L662,509L661,513L657,515L654,519L653,524L651,526L649,533L645,537L644,536L643,537Z", "GO": "M461,368L458,374L458,377L465,379L476,385L476,381L481,376L483,379L486,376L491,381L491,386L492,383L494,386L499,383L499,386L501,385L503,386L506,386L508,389L509,382L513,386L522,383L526,379L532,379L533,376L534,380L539,378L536,380L535,385L536,387L540,385L536,389L536,391L538,392L535,396L537,400L536,402L543,407L541,408L541,416L539,419L537,419L531,414L530,416L531,421L523,421L523,425L525,426L523,431L524,432L525,438L519,439L515,441L514,438L516,432L514,430L498,430L497,441L516,441L513,450L517,453L519,460L516,462L513,467L512,467L511,469L516,472L514,477L516,481L511,484L510,487L503,490L497,487L496,488L491,486L487,488L484,486L481,488L479,488L476,493L473,490L468,493L463,492L462,493L458,494L454,499L453,502L451,503L448,506L447,510L443,506L432,503L422,497L419,497L416,494L411,494L407,492L406,491L410,487L404,486L403,482L404,480L401,474L401,466L405,461L405,457L410,455L411,452L413,451L413,449L412,446L414,445L415,443L419,441L420,438L427,436L431,430L432,424L434,421L438,419L440,421L443,418L445,411L445,406L446,402L448,402L447,395L452,386L452,381L453,380L454,374L461,368Z", "MA": "M521,300L523,297L523,292L525,288L530,286L532,281L529,278L521,281L512,269L510,269L512,267L512,266L509,266L507,264L511,260L514,245L512,231L505,228L505,225L499,225L495,223L492,224L491,227L488,227L506,212L510,211L514,205L515,201L520,197L521,191L528,182L528,178L530,177L528,174L533,171L533,165L536,163L537,158L537,156L535,155L538,154L538,150L539,147L538,144L540,143L541,141L542,141L542,145L544,141L543,144L544,143L544,146L545,143L545,146L546,143L547,143L546,145L547,147L546,148L549,145L549,146L550,145L550,147L551,146L550,148L552,146L551,151L554,146L555,148L553,150L553,151L554,150L553,155L554,152L555,152L557,149L558,151L558,147L558,150L559,149L559,150L561,150L564,148L562,152L563,152L564,151L564,153L565,151L565,153L567,151L567,153L564,154L566,155L564,156L568,155L567,157L569,156L568,157L569,157L568,158L570,159L570,163L572,164L573,167L572,168L573,170L579,168L578,169L580,170L580,171L582,168L584,167L587,164L589,167L592,166L595,167L609,174L614,173L617,174L618,175L622,174L621,177L622,179L619,184L616,186L614,189L609,189L605,194L604,198L599,205L600,208L602,210L600,216L603,224L602,227L597,233L597,241L602,247L600,253L599,255L591,257L585,254L579,255L574,262L569,265L566,268L564,267L562,269L554,272L551,274L545,292L541,299L543,307L545,310L542,325L540,324L534,323L531,317L528,315L530,310L528,308L526,308L523,301L520,301L521,300ZM561,147L561,146L563,146L562,147L561,148L560,147L561,147ZM547,146L548,143L548,147L547,147L547,146Z", "MG": "M576,405L584,407L582,413L589,416L595,413L600,414L610,421L613,422L615,422L616,424L622,422L631,430L631,435L635,435L638,433L640,434L641,433L642,434L643,433L646,436L648,435L650,436L652,436L654,438L658,440L660,442L658,446L656,449L655,448L654,452L652,451L650,456L652,456L651,458L647,458L645,468L653,475L653,477L652,478L653,480L647,478L643,480L640,479L642,483L640,482L636,483L634,486L634,489L637,489L636,493L639,494L639,496L633,496L633,497L637,499L636,500L639,504L639,509L637,510L637,511L634,513L634,518L632,519L630,524L623,524L621,527L622,533L619,539L615,539L617,541L614,544L613,550L611,552L613,554L597,562L594,560L588,562L584,561L575,565L571,565L567,568L558,570L553,573L551,572L547,573L546,572L547,573L544,574L546,574L546,576L545,577L543,578L543,576L538,578L538,577L534,578L534,575L532,573L533,573L533,571L528,568L527,566L529,563L527,562L529,560L528,557L531,552L531,549L528,547L521,548L519,540L517,538L520,533L519,530L516,529L517,523L513,519L509,521L508,520L505,520L504,522L503,521L500,523L498,521L498,523L486,523L485,529L484,528L483,523L482,523L479,526L477,522L478,519L474,520L472,518L466,519L457,517L455,516L444,522L444,514L446,512L445,510L448,510L447,508L448,506L451,503L453,502L454,499L458,494L462,493L463,492L468,493L473,490L476,493L479,488L481,488L484,486L487,488L491,486L496,488L497,487L503,490L516,481L514,477L516,472L515,470L512,470L511,468L519,460L517,453L514,452L513,449L515,445L516,440L519,439L525,438L524,432L523,431L525,426L523,425L523,421L524,420L529,422L531,421L530,416L531,414L535,416L535,419L541,418L541,421L539,424L539,425L542,423L546,422L549,419L551,419L556,415L559,415L569,407L576,405Z", "MS": "M389,478L392,480L404,481L403,482L404,487L407,486L410,487L406,491L407,493L416,494L419,497L422,497L432,503L443,506L446,509L446,512L443,515L444,522L443,525L438,527L433,533L432,539L427,543L428,547L426,550L423,551L424,554L416,564L406,570L402,574L394,579L392,586L387,589L384,599L381,601L378,598L373,596L366,600L359,599L359,594L357,593L356,590L357,584L356,583L354,577L355,573L351,566L344,566L340,561L338,562L335,565L330,565L322,565L317,564L317,562L313,563L309,561L311,558L310,557L311,554L310,551L312,547L311,546L312,544L313,539L310,538L312,537L310,536L312,535L311,533L309,534L309,529L306,523L312,519L307,515L313,501L315,500L314,498L318,485L320,485L317,483L313,471L315,471L315,474L320,478L328,475L334,466L339,467L346,463L355,467L357,470L365,473L370,472L375,469L381,473L385,472L386,470L392,465L392,473L389,475L387,478L389,478Z", "MT": "M263,386L265,382L269,378L269,372L275,367L273,365L271,358L268,357L268,352L272,348L271,342L265,341L264,342L262,340L241,340L242,328L240,323L241,317L240,314L242,313L239,305L241,305L240,302L242,298L240,296L301,296L303,294L301,294L304,283L302,277L305,272L305,269L306,267L310,271L312,279L316,284L315,288L317,295L325,299L328,302L327,304L332,305L333,308L459,317L452,333L452,341L449,349L449,351L451,352L450,355L451,358L450,364L452,369L450,372L452,376L454,378L452,381L452,386L447,395L448,402L446,402L445,406L445,411L443,418L440,421L438,419L434,421L432,424L431,430L427,436L420,438L419,441L415,443L414,445L412,446L413,451L411,452L410,455L405,457L402,468L401,474L404,481L392,480L387,478L389,474L392,473L392,465L386,470L385,472L380,473L377,470L375,469L370,472L365,473L357,470L355,467L346,463L339,467L334,466L328,475L320,478L315,474L314,471L311,469L308,470L301,464L300,454L303,450L303,445L301,446L267,445L266,429L260,422L266,422L265,412L261,404L263,400L261,397L261,396L257,394L263,389L263,386Z", "PA": "M523,135L522,137L525,135L524,137L525,137L526,138L526,136L527,138L529,136L528,140L530,139L530,138L531,140L533,137L531,139L533,141L533,140L535,142L536,138L537,138L536,143L538,140L538,143L540,140L538,146L539,147L538,150L538,154L535,155L537,157L536,163L533,165L533,171L528,174L530,177L528,178L528,182L521,191L520,197L515,201L514,205L510,210L508,212L506,212L488,227L491,228L495,228L500,232L499,234L497,235L498,239L496,240L497,242L494,244L495,248L493,247L490,249L489,253L479,259L479,265L476,271L477,274L480,276L479,284L472,297L469,298L463,306L459,317L333,308L332,305L327,304L328,302L325,299L317,295L315,288L316,284L312,279L311,274L306,266L305,263L301,258L300,254L304,249L340,169L339,168L346,161L340,164L333,163L333,160L328,158L325,154L321,154L317,151L315,152L315,150L310,148L309,142L306,145L303,143L301,141L301,138L295,134L295,129L292,127L292,95L293,97L295,94L300,95L299,92L302,90L303,88L309,90L309,87L313,85L318,86L323,80L324,81L327,79L328,82L332,83L334,81L339,81L348,83L350,82L350,79L345,75L346,73L347,73L348,69L353,72L360,72L361,70L368,68L372,76L371,79L372,84L380,85L384,87L385,90L386,90L389,92L393,92L393,93L395,93L395,96L397,95L398,101L404,106L402,112L407,123L412,126L413,132L415,132L415,137L417,138L417,141L423,143L423,145L425,142L429,143L431,141L431,136L440,122L451,116L455,108L461,106L463,109L462,113L470,113L475,120L484,125L494,125L495,127L493,130L502,134L504,131L505,134L506,131L507,133L508,131L510,134L511,132L512,135L513,132L513,133L515,132L518,133L517,134L518,133L518,136L520,133L520,136L521,135L523,135Z", "PB": "M710,241L712,243L708,247L705,254L709,254L710,256L715,254L716,256L718,255L720,257L720,260L724,256L724,252L726,253L724,249L726,246L729,246L729,249L733,248L735,250L741,249L750,251L754,250L757,263L757,271L749,267L744,269L743,273L734,276L730,275L729,277L726,276L726,278L722,279L722,282L716,286L713,285L712,283L711,279L708,279L712,276L712,272L715,270L714,268L708,266L701,271L700,273L698,273L694,277L692,276L690,277L689,274L684,275L682,272L685,266L682,264L683,261L681,260L681,258L684,256L682,254L685,248L684,248L685,247L687,247L686,248L693,250L700,246L700,244L710,241Z", "PE": "M711,266L715,270L712,272L712,276L708,279L711,279L712,283L715,286L722,282L722,279L726,278L726,276L736,276L743,273L744,269L749,267L752,268L757,272L757,280L753,291L750,298L744,296L739,298L738,297L736,297L732,299L732,300L729,302L730,303L726,304L722,307L717,305L716,308L713,305L710,305L705,299L702,300L701,298L700,297L699,298L696,303L691,307L690,300L686,300L686,297L684,297L683,300L680,296L672,294L671,291L669,291L663,293L663,296L659,297L659,299L658,301L654,302L652,301L650,307L645,310L642,309L644,303L641,302L639,297L637,297L635,294L631,294L638,288L639,289L640,287L641,288L642,285L645,283L646,277L644,275L644,272L643,269L646,268L651,267L652,269L663,266L670,271L670,273L674,274L674,277L677,277L677,275L682,272L684,275L689,274L690,277L692,276L694,277L698,273L701,273L705,267L709,265L711,266Z", "PI": "M623,176L626,178L631,178L633,180L629,187L632,190L630,191L631,194L633,194L632,197L633,199L633,201L635,201L636,203L633,211L634,213L633,217L635,221L639,224L639,241L643,253L650,256L646,268L643,269L644,272L644,275L646,277L645,283L639,289L638,288L633,293L630,294L627,299L624,300L621,305L613,306L609,310L604,311L603,312L600,310L599,308L593,308L590,305L582,311L584,315L586,317L585,318L586,320L584,322L581,328L579,328L578,332L576,333L573,331L568,333L562,339L557,337L552,333L553,329L549,322L546,323L545,325L542,325L545,310L543,306L542,296L545,292L550,277L553,272L562,269L564,267L566,268L569,265L574,262L579,255L585,254L591,257L599,255L600,253L602,247L597,241L597,233L602,227L603,224L600,216L602,210L600,208L599,205L604,198L605,194L609,189L614,189L616,186L618,185L622,180L621,175L623,176Z", "PR": "M424,571L434,574L439,573L446,576L449,579L451,578L460,579L464,578L465,581L470,583L472,589L471,590L472,594L471,597L479,607L477,613L491,613L493,615L491,620L492,622L494,620L496,621L497,620L499,624L502,624L494,633L491,640L480,640L472,645L465,640L460,641L459,641L457,643L453,640L450,645L446,646L443,645L439,648L440,652L436,654L434,652L427,652L421,649L413,648L411,647L404,648L400,645L395,646L390,639L388,632L385,631L384,632L384,630L382,631L383,632L379,632L378,634L375,632L374,629L378,623L378,619L381,607L380,603L384,599L387,589L392,586L394,579L406,571L411,573L414,571L415,573L420,572L421,573L423,570L424,571Z", "RJ": "M570,586L566,587L563,585L564,580L570,577L574,577L576,574L572,571L570,573L567,572L564,568L571,565L575,565L584,561L588,562L594,560L597,562L613,554L611,552L613,550L614,544L617,541L615,539L619,539L620,536L623,536L624,542L637,545L638,546L637,548L636,550L638,560L624,566L619,571L618,574L621,575L618,578L618,580L608,579L598,580L596,579L598,575L597,574L593,576L596,578L595,580L588,582L585,581L588,581L583,578L579,579L576,581L575,580L573,580L573,579L572,579L571,580L566,582L566,585L567,584L567,586L569,585L570,586ZM575,582L578,583L575,584L573,585L572,583L575,582ZM583,581L580,582L580,581L583,581Z", "RN": "M712,219L716,218L721,222L735,221L742,222L745,224L748,230L754,250L750,251L741,249L735,250L733,248L729,249L728,246L724,247L724,250L726,253L724,252L723,254L724,256L720,260L720,257L718,255L716,256L715,254L710,256L709,254L705,254L708,247L712,243L711,241L710,241L700,244L700,246L693,250L686,248L687,247L684,247L687,242L690,241L693,238L694,233L697,230L702,219L710,217L712,219Z", "RO": "M146,318L143,318L139,316L145,313L147,310L147,308L155,308L159,312L162,308L165,309L165,306L169,305L170,309L172,309L175,305L175,301L177,300L190,299L191,294L193,294L195,292L194,287L198,286L201,279L216,280L218,282L222,288L223,287L225,288L225,292L228,292L229,296L231,296L232,298L235,297L235,295L239,294L242,298L240,302L241,305L239,305L242,313L240,314L241,317L240,323L242,328L241,340L262,340L264,342L265,341L271,342L272,348L268,352L268,357L271,358L273,365L275,367L269,372L269,378L265,382L263,389L258,391L257,394L251,390L241,391L240,390L235,391L229,382L224,383L219,379L217,380L215,377L212,377L209,372L207,374L197,369L194,371L189,369L188,370L183,367L183,365L179,363L180,362L179,363L178,362L177,362L177,360L173,360L172,354L170,355L169,354L170,351L168,350L168,346L167,345L169,340L166,330L168,324L168,317L167,314L165,313L163,317L159,315L159,316L156,315L146,318Z", "RR": "M272,57L271,66L272,73L276,74L275,83L277,83L276,85L279,86L285,92L292,95L292,115L270,115L263,130L265,134L261,135L260,137L256,137L253,131L249,130L247,130L247,131L243,133L241,135L239,146L242,152L239,149L234,148L231,142L222,135L222,134L224,135L226,133L226,130L228,127L224,118L223,112L222,110L223,98L222,98L220,91L216,88L218,81L212,80L210,77L206,76L205,71L199,72L192,70L193,65L189,58L188,52L190,49L188,46L184,44L178,36L178,34L182,38L190,37L194,43L196,41L199,42L199,40L203,43L204,40L209,41L208,43L211,44L213,48L216,45L217,47L217,39L221,40L221,38L223,36L229,38L232,36L233,38L236,35L240,35L241,32L246,31L245,29L251,30L253,26L256,25L259,21L256,16L262,16L266,15L271,18L271,20L270,26L267,30L274,31L277,33L276,36L278,37L277,39L280,41L277,46L273,48L274,53L272,57Z", "RS": "M424,751L423,751L424,754L421,755L420,757L424,761L423,763L419,767L413,782L398,795L395,792L396,791L397,791L397,783L400,781L401,782L403,776L404,777L406,775L408,778L411,777L414,771L412,766L413,763L411,763L410,765L409,767L411,768L407,770L404,773L398,772L393,768L391,762L387,758L384,759L378,753L375,749L370,749L367,745L366,747L362,745L360,741L356,737L350,741L348,742L347,736L332,722L327,722L324,726L318,726L316,724L322,720L323,716L329,713L334,707L336,702L340,701L342,696L348,692L348,690L350,690L350,687L354,689L354,687L352,685L364,677L367,677L366,675L368,675L371,671L373,671L375,669L376,670L378,668L381,669L383,665L385,666L387,663L393,663L393,664L396,664L396,663L399,662L400,663L400,664L404,663L405,662L406,664L409,663L412,666L417,664L417,666L419,666L420,665L421,667L422,665L426,668L425,668L427,670L431,670L433,672L435,671L446,679L447,683L448,683L453,689L459,689L461,690L461,689L462,690L468,689L470,692L468,692L466,695L465,695L465,700L464,701L465,702L460,705L463,707L461,705L465,704L469,707L463,715L457,730L449,742L440,751L427,759L423,763L425,759L423,757L428,757L429,756L428,756L431,755L435,751L436,752L436,750L437,751L440,749L441,746L441,741L445,741L445,738L450,735L450,727L452,728L452,727L452,728L451,729L453,730L453,725L452,724L451,724L451,726L446,727L446,729L443,728L444,725L440,724L440,721L439,720L439,726L442,728L442,729L441,728L439,729L439,735L438,733L437,733L437,737L435,738L436,742L432,743L432,745L427,746L424,754L424,751Z", "SC": "M392,651L393,645L396,646L400,645L404,648L411,647L413,648L421,649L427,652L434,652L436,654L440,652L439,648L440,646L443,645L446,646L450,645L453,640L457,643L459,641L460,642L460,640L464,641L465,640L472,645L480,640L490,639L491,643L493,644L489,655L491,656L490,658L491,660L491,662L493,663L490,665L492,667L490,670L491,672L490,673L491,677L490,680L487,692L477,698L469,707L464,704L461,705L463,707L460,705L464,702L465,701L464,701L465,700L465,695L466,695L468,692L470,692L468,689L462,690L461,689L461,690L459,689L452,688L443,677L437,672L436,673L435,671L433,672L432,670L427,670L425,668L426,668L422,665L421,667L420,665L418,666L416,664L412,666L407,663L406,664L405,662L404,663L400,664L400,663L399,662L396,663L396,664L390,663L393,659L391,654L392,651ZM494,668L495,669L493,675L491,677L491,675L492,669L494,668Z", "SE": "M696,311L715,320L717,323L722,325L723,328L725,328L727,330L718,335L708,349L702,351L698,349L696,348L696,344L694,343L691,336L691,334L695,335L699,334L698,329L701,327L699,320L696,318L695,311L696,311Z", "SP": "M538,597L537,600L535,601L533,599L533,601L523,606L521,608L505,619L504,623L500,626L502,625L499,624L497,620L496,621L494,620L492,622L491,621L493,615L491,613L477,613L479,607L471,597L472,594L471,590L472,589L470,583L465,581L464,578L460,579L451,578L449,579L446,576L439,573L430,573L423,570L421,573L420,572L415,573L414,571L411,573L406,571L404,573L404,572L406,570L416,564L424,554L423,551L426,549L428,545L427,543L432,539L433,533L438,527L442,525L445,521L453,516L455,516L457,517L466,519L472,518L474,520L478,519L477,522L478,526L480,526L482,523L483,523L484,528L485,529L486,523L498,523L498,521L500,523L502,522L503,521L504,522L505,520L508,520L509,521L512,519L517,523L516,529L519,530L520,533L517,538L519,540L521,548L528,547L531,549L531,552L528,557L529,560L527,562L529,563L527,566L528,568L533,571L533,573L532,574L534,575L534,578L538,577L538,578L543,576L543,578L545,577L546,576L546,574L544,574L547,573L546,572L547,573L551,572L553,573L564,568L567,572L570,573L572,571L576,573L574,577L570,577L564,580L562,584L566,587L562,587L559,588L560,589L559,590L557,590L556,592L552,592L552,596L544,595L538,597ZM554,598L552,599L551,598L554,595L555,595L555,597L556,599L554,598Z", "TO": "M521,300L520,301L523,301L526,308L528,308L530,310L528,315L531,317L534,323L540,324L541,325L545,325L547,323L544,329L537,333L535,338L529,346L532,350L539,352L535,353L534,357L538,358L533,361L534,367L536,370L538,370L536,372L535,379L539,379L534,380L533,376L532,379L526,379L522,383L513,386L509,382L508,389L506,386L503,386L501,385L499,386L499,383L494,386L492,383L491,386L491,381L486,376L483,379L481,376L476,381L476,385L465,379L458,377L458,374L461,369L457,371L454,377L452,376L451,373L450,373L452,369L450,364L451,358L450,355L451,352L449,349L452,341L452,333L456,327L456,323L462,312L463,306L469,298L472,297L477,288L480,276L477,274L476,271L479,265L479,259L489,253L490,249L493,247L495,248L494,244L497,242L496,240L498,239L497,235L499,234L500,232L495,228L491,228L488,227L491,227L492,224L495,223L499,225L505,225L505,228L512,231L514,245L511,260L507,264L509,266L512,266L512,267L510,269L512,269L521,281L529,278L532,281L530,286L525,288L523,292L523,297L521,300Z", "DF": "M516,441L497,441L497,437L498,435L498,430L514,430L515,432L514,440L516,441Z"};
+const C={"AC": [69, 306], "AL": [722, 310], "AM": [180, 204], "AP": [426, 91], "BA": [624, 369], "CE": [664, 222], "ES": [644, 512], "GO": [471, 441], "MA": [555, 221], "MG": [567, 489], "MS": [370, 527], "MT": [349, 379], "PA": [404, 200], "PB": [718, 262], "PE": [696, 286], "PI": [599, 268], "PR": [433, 613], "RJ": [605, 564], "RN": [721, 237], "RO": [216, 338], "RR": [244, 78], "RS": [399, 714], "SC": [454, 665], "SE": [707, 332], "SP": [488, 565], "TO": [496, 323], "DF": [506, 436]};
+const UF={AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MG:'Minas Gerais',MS:'Mato Grosso do Sul',MT:'Mato Grosso',PA:'Pará',PB:'Paraíba',PE:'Pernambuco',PI:'Piauí',PR:'Paraná',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RO:'Rondônia',RR:'Roraima',RS:'Rio Grande do Sul',SC:'Santa Catarina',SE:'Sergipe',SP:'São Paulo',TO:'Tocantins'};
+const U=Object.keys(UF);
+const OUT={RN:[790,218],PB:[800,252],PE:[800,286],AL:[790,320],SE:[772,352],ES:[712,520],RJ:[660,606]};
+const ST={normal:{t:'Normal',c:'#2fbf71',v:0},agendado:{t:'Agendado',c:'#6f8cff',v:1},lento:{t:'Lento',c:'#e3c341',v:2},mlento:{t:'Muito lento',c:'#f08a3c',v:3},erro:{t:'Erro',c:'#e5484d',v:4},timeout:{t:'Timeout',c:'#c0284a',v:5},semdados:{t:'Sem dados',c:'#3a4a50',v:-1}};
+const REAL=(()=>{try{return !!window.MONITOR_SO_REAL}catch(e){return false}})();
+const LV=[['Crítico','#e5484d',['erro','timeout']],['Alto','#f08a3c',['mlento']],['Moderado','#e3c341',['lento']]];
+const DOCS={NFe:'NF-e',NFCe:'NFC-e',CTe:'CT-e',MDFe:'MDF-e',NFSe:'NFS-e Nacional'};
+const OWN={NFe:'AM BA GO MG MS MT PE PR RS SP',NFCe:'AM BA GO MG MS MT PE PR RS SP',CTe:'MG MS MT PR RS SP',MDFe:'',NFSe:''};
+const authOf=(d,u)=>d=='NFSe'?'Sefin Nacional':OWN[d].split(' ').includes(u)?'SEFAZ '+u:d=='NFe'&&u=='MA'?'SVAN':d=='CTe'&&'AP PE RR'.includes(u)?'SVSP':'SVRS';
+const TICK=15000,N=60;
+/* NFS-e: número de municípios por UF (IBGE) */
+const MUN={AC:22,AL:102,AM:62,AP:16,BA:417,CE:184,DF:1,ES:78,GO:246,MA:217,MG:853,MS:79,MT:142,PA:144,PB:223,PE:185,PI:224,PR:399,RJ:92,RN:167,RO:52,RR:15,RS:497,SC:295,SE:75,SP:645,TO:139};
+const NAT=[['Sefin Nacional','emissão (API e emissores públicos)'],['ADN','Ambiente de Dados Nacional: recepção e distribuição'],['Emissor Web','portal de emissão'],['App NFS-e','aplicativo emissor']];
+const hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const hms=t=>new Date(t).toLocaleTimeString('pt-BR');
+const dt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b)=>a+Math.random()*(b-a);
+const fmt=ms=>ms>=1000?(ms/1000).toFixed(1).replace('.',',')+' s':Math.round(ms)+' ms';
+const pct=v=>Number.isFinite(v)?v.toFixed(1).replace('.',',')+'%':'—';
+const MSG={erro:['cStat 108 - Serviço paralisado momentaneamente','cStat 109 - Serviço paralisado sem previsão','HTTP 503 - Service Unavailable','Falha na conexão SSL com o autorizador'],timeout:['Timeout: sem resposta em 5000 ms']};
+
+let doc='NFe',mode='status',ctype='line',sel=null,live=true,hl=null,ext={},at=null,playing=null,hov=null;
+const off={};
+const ENVS={producao:'Produção',homologacao:'Homologação'};let ENV='producao';
+const STO={};for(const e in ENVS)STO[e]={A:{},H:{},feed:[],LOC:{},NS:{},ext:{}};
+let A,H,feed,LOC,NS;   // apontam para os dados do ambiente que está na tela
+function useEnv(e){const s=STO[e];A=s.A;H=s.H;feed=s.feed;LOC=s.LOC;NS=s.NS;ext=s.ext}
+useEnv('producao');
+U.forEach(u=>off[u]=R(.85,1.25));
+const T0=Date.now();
+const SCH=REAL?[]:[
+ {d:'NFe',a:'SEFAZ MG',s:T0-6*60e3,e:T0+4*60e3,m:'Manutenção programada no ambiente de autorização'},
+ {d:'CTe',a:'SVRS',s:T0+14*36e5,e:T0+16*36e5,m:'Atualização de versão do leiaute'},
+ {d:'NFCe',a:'SEFAZ SP',s:T0-26*36e5,e:T0-25*36e5,m:'Troca de certificado do servidor'}];
+function auth(d,a){const k=d+':'+a;return A[k]||(A[k]={base:R(180,620),inc:null})}
+function step(t){for(const e in ENVS){useEnv(e);stepEnv(t)}useEnv(ENV)}
+function stepEnv(t){
+ for(const d in DOCS)for(const u of U){
+  const a=authOf(d,u),o=auth(d,a);
+  if(o.t!==t){o.t=t;
+   if(o.inc&&--o.inc.n<=0)o.inc=null;
+   if(!REAL&&!o.inc&&Math.random()<.012){const r=Math.random();o.inc={k:r<.4?'lento':r<.65?'mlento':r<.85?'erro':'timeout',n:Math.round(R(2,10))}}}
+  let s,ms,msg='',lk=null;
+  if(d=='NFSe'){const L=LOC[u]||(LOC[u]={inc:null});if(L.t!==t){L.t=t;if(L.inc&&--L.inc.n<=0)L.inc=null;if(!REAL&&!L.inc&&Math.random()<.01)L.inc={k:Math.random()<.6?'lento':'erro',n:Math.round(R(2,8)),m:Math.max(1,Math.round(MUN[u]*R(.01,.05)))}}
+   if(L.inc)lk=L.inc}
+  const sc=SCH.find(x=>x.d==d&&x.a==a&&t>=x.s&&t<=x.e);
+  const k=sc?'agendado':o.inc?o.inc.k:lk?lk.k:Math.random()<.008?'lento':null;
+  if(k=='agendado'){s=k;ms=0;msg=sc.m}
+  else if(k=='lento')ms=R(1100,2400);
+  else if(k=='mlento')ms=R(2600,4800);
+  else if(k=='erro'){s='erro';ms=R(90,400);msg=d=='NFSe'?(o.inc?['HTTP 503 na API da Sefin Nacional','Falha na recepção de DPS pela Sefin Nacional','Instabilidade no compartilhamento com o ADN'][Math.floor(Math.random()*3)]:`Webservice próprio indisponível em ${lk.m} município(s)`):MSG.erro[Math.floor(Math.random()*4)]}
+  else if(k=='timeout'){s='timeout';ms=5000;msg=MSG.timeout[0]}
+  else ms=o.base*off[u]*R(.8,1.2);
+  const e=ext[d]&&ext[d][u];
+  let tmed=null,obs='';
+  if(e){s=e.status;ms=e.ms;msg=e.msg||'';tmed=e.tmed;obs=e.obs||''}
+  else if(REAL){s='semdados';ms=0;msg=''}
+  if(!s)s=ms<1000?'normal':ms<2500?'lento':'mlento';
+  if(d=='NFSe'&&lk&&!o.inc&&!msg)msg=`Lentidão em ${lk.m} município(s) com sistema próprio`;
+  const h=H[d+':'+u]||(H[d+':'+u]=[]),p=h[h.length-1];
+  if(p&&p.s!='semdados'&&ST[p.s].v!=ST[s].v)feed.unshift({t,d,u,a:p.s,b:s});
+  if(!e&&!REAL&&s!='agendado'&&s!='erro'&&s!='timeout')tmed=Math.max(1,Math.round(ms/1000*R(.8,1.4)));
+  h.push({t,ms:Math.round(ms),s,msg,tmed,obs});if(h.length>N)h.shift();
+ }
+ for(const [n] of NAT){if(n=='Sefin Nacional'){const o=auth('NFSe',n);NS[n]=REAL?'semdados':o.inc?o.inc.k:'normal';continue}
+  const o=auth('NFSe',n);if(o.t!==t){o.t=t;if(o.inc&&--o.inc.n<=0)o.inc=null;if(!o.inc&&Math.random()<.01)o.inc={k:Math.random()<.6?'lento':'erro',n:Math.round(R(2,8))}}NS[n]=REAL?'semdados':o.inc?o.inc.k:'normal'}
+ if(feed.length>120)feed.length=120;
+}
+for(let i=N;i>0;i--){
+ if(i==14)auth('NFe','SEFAZ BA').inc={k:'lento',n:30};
+ if(i==8)auth('NFe','SEFAZ PE').inc={k:'erro',n:20};
+ if(i==6)auth('NFe','SVRS').inc={k:'mlento',n:3};
+ if(i==20)auth('NFCe','SVRS').inc={k:'mlento',n:40};
+ if(i==5)auth('CTe','SEFAZ PR').inc={k:'timeout',n:12};
+ if(i==10)LOC.MG={inc:{k:'erro',n:30,m:23},t:0};
+ if(i==4)LOC.PA={inc:{k:'lento',n:20,m:6},t:0};
+ step(T0-i*TICK);
+}
+
+/* previsão: padrão de falhas por dia da semana e hora, a partir de 30 dias de histórico (simulado) */
+const seed=s=>{let h=1779033703;for(const c of s)h=Math.imul(h^c.charCodeAt(0),3432918353);return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
+const RISK={};
+function riskTab(d,a){const k=d+':'+a;if(RISK[k])return RISK[k];const g=seed(k),s1=.5+g(),base=.02+g()*.04,mw=[Math.floor(g()*7),Math.floor(g()*4)],tab=[];
+ for(let w=0;w<7;w++){const row=[];for(let h=0;h<24;h++){let v=base;
+  if(h>=9&&h<=11)v+=.09*s1;if(h>=14&&h<=17)v+=.07*s1;
+  if(d=='NFCe'&&h>=18&&h<=21)v+=.11*s1;
+  if(w==0||w==6)v+=d=='NFCe'?.04:-.03;
+  if(a=='SVRS')v*=1.25;
+  if(w==mw[0]&&h==mw[1])v+=.35;
+  row.push(Math.max(.005,Math.min(.6,v+(g()-.5)*.03)))}tab.push(row)}
+ return RISK[k]={tab,mw}}
+const adh=u=>{const g=seed('adh'+u),c=Math.round(MUN[u]*(.86+g()*.14)),e=Math.round(c*(.55+g()*.4));return{c,e,p:c-e}};
+const riskAt=(d,a,t)=>{const x=new Date(t);return riskTab(d,a).tab[x.getDay()][x.getHours()]};
+const riskNext=(d,a)=>{const t=Date.now();return(riskAt(d,a,t)+riskAt(d,a,t+36e5)+riskAt(d,a,t+72e5))/3};
+const riskC=v=>`hsl(${Math.max(0,140-140*Math.min(1,v/.3))} 62% 47%)`;
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+/* dados reais: quando a página estiver no seu servidor, defina window.MONITOR_API (ou ?api=) com a URL do JSON */
+let API='';try{API=window.MONITOR_API||new URLSearchParams(location.search).get('api')||''}catch(e){}
+let real=null,arq=null;
+function lerJSON(j){const out={},n={c:0};
+ const um=o=>{const x={};for(const d in o){if(!DOCS[d])continue;x[d]={};for(const u in o[d]){const v=o[d][u];if(!UF[u]||!v||!ST[v.status])continue;
+  x[d][u]={status:v.status,ms:Math.max(0,Number(v.ms)||0),msg:String(v.msg||'').slice(0,160),tmed:Number.isFinite(+v.tmed)&&v.tmed!==null&&v.tmed!==''?+v.tmed:null,obs:String(v.obs||'').slice(0,200)};n.c++}}return x};
+ if(j.producao||j.homologacao){for(const e in ENVS)out[e]=j[e]?um(j[e]):{}}else{out.producao=um(j);out.homologacao={}}
+ return{out,n:n.c}}
+function aplicar(out){for(const e in ENVS)STO[e].ext=out[e]||{};useEnv(ENV)}
+async function pull(){if(!API)return;try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();
+ if(j.atualizado&&j.atualizado===arq){real=Date.now();return}
+ const{out}=lerJSON(j);aplicar(out);arq=j.atualizado||new Date().toISOString();real=Date.now();step(Date.now());render()}catch(e){real=null;render()}}
+const idx=()=>at==null?N-1:at;
+const cur=(d,u)=>H[d+':'+u][idx()];
+const hist=(d,u)=>H[d+':'+u].slice(0,idx()+1);
+const avail=(d,u)=>{const h=hist(d,u).filter(p=>p.s!='semdados');return h.length?h.filter(p=>p.s!='erro'&&p.s!='timeout').length/h.length*100:NaN};
+const heat=ms=>`hsl(${Math.max(0,140-140*Math.min(1,Math.log(Math.max(ms,150)/150)/Math.log(5000/150)))} 62% 47%)`;
+const fill=(p,u)=>p.s=='semdados'?ST.semdados.c:mode=='risco'&&u?riskC(riskNext(doc,authOf(doc,u))):mode=='tempo'&&p.s!='agendado'&&p.s!='erro'?heat(p.ms):ST[p.s].c;
+const since=(d,u)=>{const h=hist(d,u),v=ST[h[h.length-1].s].v;let i=h.length-1;while(i>0&&ST[h[i-1].s].v==v)i--;return h[i].t};
+
+/* mapa */
+const svg=document.getElementById('map');
+svg.innerHTML=U.map(u=>`<path id="p-${u}" d="${P[u]}" tabindex="0" role="button" aria-label="${UF[u]}"/>`).join('')
+ +U.map(u=>{const c=C[u],o=OUT[u];return o?`<line x1="${c[0]}" y1="${c[1]}" x2="${o[0]-14}" y2="${o[1]}"/><text class="out" x="${o[0]}" y="${o[1]}">${u}</text>`:`<text class="${u=='DF'?'df':''}" x="${c[0]}" y="${c[1]}">${u}</text>`}).join('');
+const V0=[-6,6,820,800];let vb=[...V0];
+const setVB=()=>svg.setAttribute('viewBox',vb.map(n=>n.toFixed(1)).join(' '));
+function zoom(f,cx,cy){const w=Math.min(V0[2]*1.2,Math.max(90,vb[2]*f)),k=w/vb[2];cx??=vb[0]+vb[2]/2;cy??=vb[1]+vb[3]/2;vb=[cx-(cx-vb[0])*k,cy-(cy-vb[1])*k,w,vb[3]*k];setVB()}
+const toSvg=(x,y)=>{const r=svg.getBoundingClientRect(),s=Math.max(vb[2]/r.width,vb[3]/r.height);return[vb[0]+(x-r.left-(r.width-vb[2]/s)/2)*s,vb[1]+(y-r.top-(r.height-vb[3]/s)/2)*s]};
+svg.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=toSvg(e.clientX,e.clientY);zoom(e.deltaY>0?1.15:.87,x,y)},{passive:false});
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,v:[...vb],m:false}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5){drag.m=true;svg.classList.add('drag')}
+ if(drag.m){const r=svg.getBoundingClientRect(),s=Math.max(vb[2]/r.width,vb[3]/r.height);vb[0]=drag.v[0]-dx*s;vb[1]=drag.v[1]-dy*s;setVB()}});
+addEventListener('pointerup',e=>{if(!drag)return;const m=drag.m;drag=null;svg.classList.remove('drag');if(!m){const u=e.target.id?.slice(2);if(UF[u]&&e.target.closest('#map'))pick(u,false)}});
+document.getElementById('zi').onclick=()=>zoom(.7);
+document.getElementById('zo').onclick=()=>zoom(1.4);
+document.getElementById('zr').onclick=()=>{vb=[...V0];setVB()};
+function focusUF(u){const b=document.getElementById('p-'+u).getBBox(),w=Math.max(b.width,b.height)*2.6+60;vb=[b.x+b.width/2-w/2,b.y+b.height/2-w/2,w,w];setVB()}
+const tip=document.getElementById('tip');
+svg.addEventListener('pointermove',e=>{const u=e.target.id?.slice(2);
+ if(!UF[u]||drag?.m){tip.hidden=true;if(hov){hov=null;paint()}return}
+ if(hov!=u){hov=u;paint()}
+ const p=cur(doc,u),a=authOf(doc,u),n=U.filter(x=>authOf(doc,x)==a).length;
+ tip.innerHTML=`<b>${UF[u]}</b>${ST[p.s].t} · ${p.s=='agendado'?'manutenção':p.s=='semdados'?'aguardando dados':fmt(p.ms)}<br>${esc(a)}${n>1?' · atende '+n+' estados':''}`;
+ tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-260)+'px';tip.style.top=(e.clientY+14)+'px'});
+svg.addEventListener('pointerleave',()=>{tip.hidden=true;hov=null;paint()});
+svg.addEventListener('keydown',e=>{const u=e.target.id?.slice(2);if(UF[u]&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(u,false)}});
+function pick(u,fz){sel=u;if(fz)focusUF(u);render()}
+
+/* menu */
+const side=document.getElementById('side'),tgl=document.getElementById('tgl');
+tgl.onclick=()=>{const c=side.classList.toggle('closed');tgl.classList.toggle('on',!c);tgl.setAttribute('aria-expanded',!c)};
+document.querySelector('.rail').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;side.classList.remove('closed');tgl.classList.add('on');document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
+document.getElementById('ufl').innerHTML=U.map(u=>`<option value="${UF[u]} (${u})">`).join('');
+document.getElementById('q').addEventListener('change',e=>{const v=e.target.value.trim().toLowerCase();const u=U.find(u=>v==u.toLowerCase()||v.startsWith(UF[u].toLowerCase())||v.includes('('+u.toLowerCase()+')'));if(u){pick(u,true);e.target.value=''}});
+const docs=document.getElementById('docs');
+if(REAL){const rb=document.querySelector('#modes [data-v=risco]');if(rb)rb.remove()}
+docs.innerHTML=Object.entries(DOCS).map(([k,v])=>`<button class="opt" data-v="${k}">${v}</button>`).join('');
+docs.onclick=e=>{const v=e.target.dataset.v;if(v){doc=v;render()}};
+const modes=document.getElementById('modes');
+modes.onclick=e=>{const v=e.target.dataset.v;if(v){mode=v;hl=null;render()}};
+['c-lbl','c-grp','c-pulse','c-mine'].forEach(id=>document.getElementById(id).onchange=render);
+document.getElementById('legend').onclick=e=>{const b=e.target.closest('[data-s]');if(b){hl=hl==b.dataset.s?null:b.dataset.s;render()}};
+document.getElementById('rank').onclick=e=>{const b=e.target.closest('[data-u]');if(b)pick(b.dataset.u,true)};
+const liveB=document.getElementById('live');liveB.onclick=()=>{live=!live;render()};
+document.getElementById('apply').onclick=()=>{const m=document.getElementById('msg');
+ try{const j=JSON.parse(document.getElementById('paste').value);
+  const{out,n}=lerJSON(j);
+  arq=j.atualizado||new Date().toISOString();aplicar(out);at=null;step(Date.now());render();m.textContent=n+' serviços aplicados.'}catch(err){m.textContent='JSON inválido: '+err.message}};
+document.getElementById('reset').onclick=()=>{aplicar({});arq=null;step(Date.now());render();document.getElementById('msg').textContent='Simulação retomada.'};
+
+/* linha do tempo */
+const tr=document.getElementById('tr'),nowB=document.getElementById('now'),playB=document.getElementById('play');
+tr.oninput=()=>{stopPlay();at=+tr.value>=N-1?null:+tr.value;render()};
+nowB.onclick=()=>{stopPlay();at=null;render()};
+function stopPlay(){if(playing){clearInterval(playing);playing=null;playB.textContent='▶ Reproduzir'}}
+playB.onclick=()=>{if(playing)return stopPlay();at=0;playB.textContent='❚❚ Pausar';render();
+ playing=setInterval(()=>{at++;if(at>=N-1){at=null;stopPlay()}render()},220)};
+
+/* painel direito */
+const right=document.getElementById('right');
+right.addEventListener('click',e=>{
+ const b=e.target.closest('[data-u]');if(b)return pick(b.dataset.u,true);
+ if(e.target.closest('#back')){sel=null;render();return}
+ const c=e.target.closest('#ctype button');if(c){ctype=c.dataset.v;render();return}
+ if(e.target.closest('#simb')){auth(doc,authOf(doc,sel)).inc={k:'erro',n:6};at=null;step(Date.now());render()}});
+
+function paint(){
+ const g=document.getElementById('c-grp').checked&&hov?authOf(doc,hov):null,pz=document.getElementById('c-pulse').checked;
+ U.forEach(u=>{const p=cur(doc,u),el=document.getElementById('p-'+u);
+  el.style.fill=fill(p,u);el.classList.toggle('sel',u==sel);el.classList.toggle('dim',!!hl&&p.s!=hl);
+  el.classList.toggle('grp',!!g&&authOf(doc,u)==g&&g!='SEFAZ '+u);el.classList.toggle('pulse',pz&&ST[p.s].v>=4);el.classList.toggle('mine',!!pref&&document.getElementById('c-mine').checked&&pref.docs.includes(doc)&&pref.ufs.includes(u))});
+ if(sel)svg.insertBefore(document.getElementById('p-'+sel),svg.querySelector('text,line'));
+}
+function render(){
+ if(REAL){const tem=d=>d=='NFe'||Object.values(STO).some(s=>s.ext[d]&&Object.keys(s.ext[d]).length);docs.querySelectorAll('button').forEach(b=>b.hidden=!tem(b.dataset.v));if(!tem(doc))doc='NFe'}
+ docs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==doc));
+ modes.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==mode));
+ svg.classList.toggle('nolbl',!document.getElementById('c-lbl').checked);
+ liveB.classList.toggle('off',!live);document.getElementById('livetxt').textContent=live?'Ao vivo':'Pausado';
+ const ps=U.map(u=>[u,cur(doc,u)]),cnt={};for(const k in ST)cnt[k]=0;ps.forEach(([,p])=>cnt[p.s]++);
+ const tnow=ps[0][1].t;
+ document.getElementById('upd').textContent=REAL?(arq?`Dados de ${hms(Date.parse(arq))}`+(Date.now()-Date.parse(arq)>15*60e3?' · sem atualização recente':'')+' · '+ENVS[ENV]+' · atualiza a cada 3 min':'Aguardando os primeiros dados do coletor · '+ENVS[ENV]):`Verificação de ${hms(tnow)} · consulta a cada ${TICK/1000} s · `+ENVS[ENV]+' · '+(real?'dados reais de '+API.replace(/^https?:\/\//,'').split('/')[0]:arq?'dados do coletor ('+hm(arq)+'); estados sem dado seguem simulados':API?'API sem resposta, exibindo simulação':'dados simulados');
+ /* incidentes agrupados por autorizador */
+ const inc={};ps.forEach(([u,p])=>{if(ST[p.s].v<2)return;const a=doc=='NFSe'&&!auth('NFSe','Sefin Nacional').inc?'Sistemas próprios municipais':authOf(doc,u),k=a+'|'+p.s;(inc[k]=inc[k]||{a,s:p.s,u:[],t:Infinity}).u.push(u);inc[k].t=Math.min(inc[k].t,since(doc,u))});
+ const il=Object.values(inc).sort((x,y)=>ST[y.s].v-ST[x.s].v||y.u.length-x.u.length);
+ const nb=il.reduce((a,x)=>a+x.u.length,0),big=il.find(x=>x.u.length>1);
+ const rk3=[...new Set(U.map(u=>authOf(doc,u)))].map(a=>[a,riskNext(doc,a)]).sort((x,y)=>y[1]-x[1]);
+ document.getElementById('envnote').hidden=ENV=='producao';
+ document.getElementById('headline').textContent=(ENV=='producao'?'':'Homologação · ')+(ps.every(([,p])=>p.s=='semdados')?`${DOCS[doc]}: aguardando os primeiros dados`:mode=='risco'?`${DOCS[doc]}: risco maior em ${rk3[0][0]}`:!nb?`${DOCS[doc]} normal nos 27 estados`
+  :big?`${DOCS[doc]}: ${big.a} ${ST[big.s].t.toLowerCase()}, ${big.u.length} estados afetados`
+  :`${DOCS[doc]}: ${nb} ${nb>1?'estados':'estado'} em alerta`);
+ const okm=ps.filter(([,p])=>p.s!='semdados'&&ST[p.s].v!=1&&ST[p.s].v<4).map(([,p])=>p.ms),avg=okm.length?okm.reduce((a,b)=>a+b,0)/okm.length:0,av=(()=>{const v=U.map(u=>avail(doc,u)).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN})();
+ document.getElementById('hsub').textContent=(at==null?'':`Revendo ${hms(tnow)} · `)+`${cnt.normal} de 27 normais · tempo médio ${okm.length?fmt(avg):'—'} · disponibilidade ${pct(av)}`;
+ paint();
+ /* legenda */
+ document.getElementById('legend').innerHTML=mode=='risco'?`<div class="grad"></div><div class="gl"><span>baixo</span><span>médio</span><span>alto</span></div><p class="note">Chance de problema nas próximas 3 horas, pelo padrão dos últimos 30 dias de cada autorizador.</p>`:(mode=='tempo'?`<div class="grad"></div><div class="gl"><span>150 ms</span><span>1 s</span><span>5 s</span></div>`:'')
+  +'<div class="leg">'+Object.entries(ST).filter(([k])=>(mode=='status'||k=='erro'||k=='agendado')&&(k!='semdados'||REAL)).map(([k,v])=>`<button data-s="${k}" class="${hl==k?'on':''}" aria-pressed="${hl==k}"><i style="background:${v.c}"></i>${v.t}<b>${cnt[k]}</b></button>`).join('')+'</div>';
+ /* ranking */
+ document.getElementById('rank').innerHTML=[...ps].sort((x,y)=>ST[y[1].s].v-ST[x[1].s].v||y[1].ms-x[1].ms).map(([u,q])=>`<button data-u="${u}"><b>${u}</b><span class="t"><i style="width:${q.s=='agendado'?100:Math.max(3,Math.min(100,q.ms/50))}%;background:${fill(q,u)}"></i></span><span class="n">${q.s=='agendado'||q.s=='erro'||q.s=='semdados'?ST[q.s].t:fmt(q.ms)}</span></button>`).join('');
+ /* linha do tempo */
+ const tk=H[doc+':SP'].map((_,i)=>Math.max(...U.map(u=>ST[H[doc+':'+u][i].s].v)));
+ const vc=v=>Object.values(ST).find(x=>x.v==v).c;
+ document.getElementById('ticks').innerHTML=tk.map((v,i)=>`<i style="background:${vc(v)};opacity:${i<=idx()?1:.35}"></i>`).join('');
+ tr.value=idx();document.getElementById('tl0').textContent=hm(H[doc+':SP'][0].t);
+ document.getElementById('tlc').textContent=at==null?'':hms(tnow);nowB.classList.toggle('on',at==null);
+ /* painel direito */
+ right.innerHTML=sel?detail():alerts(il,cnt);
+ if(typeof checkAlerts=='function')checkAlerts();
+ if(typeof adsPainel=='function'&&!sel)adsPainel();
+ if(sel)draw();
+}
+function alerts(il,cnt){
+ const f=[];for(const x of feed){if(x.d!=doc||x.t>cur(doc,'SP').t)continue;const g=f.find(y=>y.t==x.t&&y.a==x.a&&y.b==x.b);if(g)g.u.push(x.u);else if(f.length<30)f.push({...x,u:[x.u]})}
+ return `<div class="rh"><h2>Alertas ativos · ${DOCS[doc]}</h2><div class="lv">${LV.map(([t,c,ks])=>`<div style="background:${c}"><b>${ks.reduce((a,k)=>a+cnt[k],0)}</b><span>${t}</span></div>`).join('')}</div></div>`
+ +meuCard()
+ +(doc=='NFSe'?`<div class="fd" style="padding-top:12px"><h3>Plataforma nacional</h3><ul>${NAT.map(([n,dsc])=>`<li style="grid-template-columns:14px minmax(0,1fr)"><span class="dot" style="background:${ST[NS[n]||'normal'].c};margin-top:6px"></span><span><b>${n}</b> · ${ST[NS[n]||'normal'].t}<br><small class="muted">${dsc}</small></span></li>`).join('')}</ul></div>`:'')
+ +(il.length?`<ul class="al">${il.map(x=>`<li><button data-u="${x.u[0]}"><span class="c" style="background:${ST[x.s].c}"></span><span><b>${ST[x.s].t} · ${esc(x.a)}${pref&&pref.docs.includes(doc)&&x.u.some(u=>pref.ufs.includes(u))?' <span class="src">monitorado</span>':''}</b><small>desde ${hm(x.t)} · ${Math.max(1,Math.round((cur(doc,'SP').t-x.t)/60000))} min</small><span class="ufs">${x.u.length>1?x.u.length+' estados: ':''}${x.u.map(u=>x.u.length>1?u:UF[u]).join(', ')}</span></span></button></li>`).join('')}</ul>`:'<p class="empty">Nenhum alerta. Todos os autorizadores respondem normalmente.</p>')
+ +(REAL?'':(()=>{const L=[...new Set(U.map(u=>authOf(doc,u)))].map(a=>({a,v:riskNext(doc,a),u:U.filter(u=>authOf(doc,u)==a)})).sort((x,y)=>y.v-x.v).slice(0,4);
+   return `<div class="fd"><h3>Próximas 3 horas · maior risco</h3><ul class="al" style="padding:0">${L.map(x=>`<li><button data-u="${x.u[0]}"><span class="c" style="background:${riskC(x.v)}"></span><span><b>${esc(x.a)} · ${Math.round(x.v*100)}%</b><small>${x.u.length>1?x.u.length+' estados':UF[x.u[0]]} · chance de lentidão ou erro</small></span></button></li>`).join('')}</ul></div>`})())
+ +`<div class="fd"><h3>Mudanças de status</h3><ul>${f.length?f.map(x=>`<li><time>${hm(x.t)}</time><span><b>${x.u.length>3?authOf(doc,x.u[0])+' ('+x.u.length+' estados)':x.u.join(', ')}</b><span class="dot" style="background:${ST[x.a].c}"></span>${ST[x.a].t} → <span class="dot" style="background:${ST[x.b].c}"></span>${ST[x.b].t}</span></li>`).join(''):'<li><time></time><span class="muted">Nenhuma mudança recente.</span></li>'}</ul></div><div class="fd"><div class="ad" data-ad="painel" hidden><span>Publicidade</span><div class="adbox"></div></div></div>`;
+}
+function detail(){
+ const h=hist(doc,sel),p=h[h.length-1],a=authOf(doc,sel),okh=h.filter(x=>x.s!='semdados'&&x.s!='agendado'&&x.s!='erro'&&x.s!='timeout'),n=U.filter(u=>authOf(doc,u)==a).length;
+ const sch=SCH.filter(x=>x.d==doc&&x.a==a),er=h.filter(x=>x.s=='erro'||x.s=='timeout').reverse().slice(0,8);
+ return `<div class="det"><button class="back" id="back">← Alertas ativos</button>
+ <div class="dh"><h2 id="dname">${UF[sel]}</h2><span class="chip" style="background:${ST[p.s].c}">${ST[p.s].t}</span></div>
+ <p id="dauth">${DOCS[doc]} · ${doc=='NFSe'?'plataforma':'autorizador'} ${esc(a)}${n>1?' · atende '+n+' estados':''}</p>
+ <p class="note" style="margin-top:6px">Status do serviço de consulta da SEFAZ. Ele pode ficar verde enquanto a emissão (autorização) oscila; o tempo médio informado pela SEFAZ (tMed) ajuda a perceber isso.</p>
+ ${p.obs?`<p class="note" style="color:var(--ink)"><b>Observação da SEFAZ:</b> ${esc(p.obs)}</p>`:''}
+ <div class="figs"><div><b>${p.s=='agendado'||p.s=='semdados'?'—':fmt(p.ms)}</b><span>nossa consulta</span></div><div><b>${p.tmed!=null?p.tmed+' s':'—'}</b><span>tMed da SEFAZ</span></div><div><b>${pct(avail(doc,sel))}</b><span>disponível</span></div></div>
+ ${doc=='NFSe'&&!REAL?(()=>{const m=adh(sel),L=LOC[sel]&&LOC[sel].inc;return `<h4 style="margin-top:0">Municípios de ${UF[sel]} <span class="src">adesão simulada</span></h4>
+  <div class="figs" style="margin-top:6px"><div><b>${MUN[sel]}</b><span>municípios</span></div><div><b>${m.e}</b><span>emissor nacional</span></div><div><b>${m.p}</b><span>sistema próprio</span></div></div>
+  <p class="note" style="margin-bottom:12px">${MUN[sel]-m.c?`${MUN[sel]-m.c} ainda sem convênio ativo. `:''}${L?`Agora: ${L.m} município(s) com sistema próprio ${L.k=='erro'?'fora do ar':'lentos'}.`:'Sistemas próprios dos municípios respondendo normalmente.'}</p>`})():''}
+ <div class="ct"><h3>Tempo de resposta${okh.length?' · média '+fmt(okh.reduce((s,x)=>s+x.ms,0)/okh.length):''}</h3><div class="seg" id="ctype"><button data-v="line" class="${ctype=='line'?'on':''}">Linha</button><button data-v="bar" class="${ctype=='bar'?'on':''}">Barras</button></div></div>
+ <svg id="chart" aria-label="Gráfico do tempo de resposta"></svg>
+ <div class="strip">${h.map(x=>`<i style="background:${ST[x.s].c}" title="${hms(x.t)} · ${ST[x.s].t}"></i>`).join('')}</div>
+ <div class="muted" style="font-size:12px;display:flex;justify-content:space-between"><span>${hm(h[0].t)}</span><span>${hm(p.t)}</span></div>
+ ${oQueFazer(p)}
+ <h4>Últimos agendamentos</h4><div class="scroll"><table class="tbl"><thead><tr><th>Mensagem</th><th>Início</th><th>Fim</th></tr></thead><tbody>${sch.length?sch.map(x=>`<tr><td>${esc(x.m)}</td><td>${dt(x.s)}</td><td>${dt(x.e)}</td></tr>`).join(''):'<tr><td class="muted" colspan="3">Nenhum agendamento.</td></tr>'}</tbody></table></div>
+ <h4>Lista de erros</h4><div class="scroll"><table class="tbl"><thead><tr><th>Hora</th><th>Erro</th></tr></thead><tbody>${er.length?er.map(x=>`<tr><td>${hms(x.t)}</td><td>${esc(x.msg)}</td></tr>`).join(''):'<tr><td class="muted" colspan="2">Nenhum erro no período.</td></tr>'}</tbody></table></div>
+ ${REAL?'':(()=>{const rt=riskTab(doc,a),n0=new Date(),cells=[];rt.tab.forEach((row,w)=>row.forEach((v,hh)=>cells.push([v,w,hh])));
+  const top=cells.sort((x,y)=>y[0]-x[0]).slice(0,3);
+  return `<h4>Padrão dos últimos 30 dias <span class="src">simulado</span></h4><p class="note">Chance de lentidão ou erro por dia e hora no autorizador ${esc(a)}. O quadrado com borda é a hora atual.</p>
+  <div class="hm"><span></span>${Array.from({length:24},(_,hh)=>`<span style="text-align:center">${hh%6?'':hh}</span>`).join('')}${rt.tab.map((row,w)=>`<span>${WD[w]}</span>`+row.map((v,hh)=>`<i class="${w==n0.getDay()&&hh==n0.getHours()?'now':''}" style="background:${riskC(v)}" title="${WD[w]} ${hh}h · ${Math.round(v*100)}%"></i>`).join('')).join('')}</div>
+  <p class="note">Horários mais críticos: ${top.map(([v,w,hh])=>`${WD[w]} ${hh}h (${Math.round(v*100)}%)`).join(', ')}${rt.mw?'. O pico isolado de madrugada sugere uma janela de manutenção recorrente.':''}</p>
+  <h4>Próximas 6 horas</h4><div class="fc">${Array.from({length:6},(_,i)=>{const t=Date.now()+i*36e5,v=riskAt(doc,a,t);return `<div><span>${new Date(t).getHours()}h</span><span class="t"><i style="width:${Math.min(100,v/.6*100)}%;background:${riskC(v)}"></i></span><span class="n">${Math.round(v*100)}%</span></div>`}).join('')}</div>`})()}
+ <button class="simb" id="simb">Simular falha no autorizador ${esc(a)}</button></div>`;
+}
+function draw(){
+ const chart=document.getElementById('chart');if(!chart)return;
+ const h=hist(doc,sel),W=chart.clientWidth||320,Ht=190,l=40,r=6,tp=10,b=12;
+ const mx=Math.min(5200,Math.max(1000,...h.map(x=>x.ms))*1.1);
+ const x=i=>l+(W-l-r)*i/(N-1),y=v=>tp+(Ht-tp-b)*(1-v/mx);
+ const sp=mx>3000?1000:mx>1500?500:250;let g='';
+ for(let v=0;v<=mx;v+=sp)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#24404b"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v>=1000?v/1000+' s':v}</text>`;
+ if(1000<mx)g+=`<line x1="${l}" x2="${W-r}" y1="${y(1000)}" y2="${y(1000)}" stroke="#e3c341" stroke-dasharray="3 4" opacity=".6"/><text x="${W-r}" y="${y(1000)-5}" text-anchor="end">lento</text>`;
+ let m;
+ if(ctype=='line')m=`<path d="${h.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(p.ms).toFixed(1)).join('')}" fill="none" stroke="#eaf2f2" stroke-width="1.6" opacity=".85"/>`+h.map((p,i)=>p.s!='normal'?`<circle cx="${x(i)}" cy="${y(p.ms)}" r="3.5" fill="${ST[p.s].c}"/>`:'').join('');
+ else{const bw=Math.max(1,(W-l-r)/N-1.5);m=h.map((p,i)=>{const v=p.s=='erro'||p.s=='agendado'?mx*.06:p.ms;return `<rect x="${x(i)-bw/2}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="1" fill="${ST[p.s].c}"/>`}).join('')}
+ chart.setAttribute('viewBox',`0 0 ${W} ${Ht}`);chart.innerHTML=g+m;
+}
+const ro=new ResizeObserver(()=>draw());ro.observe(right);
+/* ===== conta e avisos por e-mail =====
+   Servidor próprio: defina window.MONITOR_BASE (ex.: '' para o mesmo endereço) e a página usa
+   POST {base}/api/acesso {email}  -> envia o link (resposta sempre igual, exista ou não a conta)
+   GET  {base}/entrar?token=...    -> o servidor valida o link, cria o cookie de sessão e volta para a página
+   GET  {base}/api/sessao · POST {base}/api/sair · GET/PUT {base}/api/preferencias · DELETE {base}/api/conta
+   Sem isso, roda em modo demonstração (localStorage, nada sai do navegador). */
+let BASE=null;try{if(typeof window.MONITOR_BASE=='string')BASE=window.MONITOR_BASE}catch(e){}
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const REG={Norte:'AC AM AP PA RO RR TO',Nordeste:'AL BA CE MA PB PE PI RN SE','Centro-Oeste':'DF GO MS MT',Sudeste:'ES MG RJ SP',Sul:'PR RS SC'};
+const LVL=[['crit','Erro ou timeout',['erro','timeout']],['alto','Muito lento',['mlento']],['mod','Lento',['lento']]];
+const DEF=e=>({email:e,docs:['NFe'],ufs:[],lv:['crit'],dur:5,ok:true,day:false,quiet:true,log:[]});
+let me=null,pref=null,sent={},cool=0,delArm=false;
+const api=async(path,opt={})=>{const r=await fetch(BASE+path,{...opt,credentials:'same-origin',headers:{'Content-Type':'application/json'}});if(!r.ok)throw new Error((await r.text())||r.status);return r.status==204?null:r.json()};
+const acct={
+ async pedirLink(email){if(BASE!=null)return api('/api/acesso',{method:'POST',body:JSON.stringify({email})})},
+ async sessao(){if(BASE!=null){try{return (await api('/api/sessao')).email}catch(e){return null}}return LS.get('mon:me')},
+ async entrarDemo(email){LS.set('mon:me',email);return email},
+ async load(email){if(BASE!=null)return{...DEF(email),...await api('/api/preferencias')};return{...DEF(email),...(LS.get('mon:pref:'+email)||{})}},
+ async save(p){if(BASE!=null)return api('/api/preferencias',{method:'PUT',body:JSON.stringify({...p,log:undefined})});LS.set('mon:pref:'+me,p)},
+ async sair(){if(BASE!=null)await api('/api/sair',{method:'POST'});LS.del('mon:me')},
+ async excluir(){if(BASE!=null)return api('/api/conta',{method:'DELETE'});LS.del('mon:pref:'+me);LS.del('mon:me')}
+};
+const dlg=document.getElementById('dlg'),fl=document.getElementById('flogin'),fp=document.getElementById('fpref');
+const $=id=>document.getElementById(id);
+if(BASE!=null){$('ldemo').hidden=true;$('pdemo').hidden=true}
+function openDlg(){fl.hidden=!!me;fp.hidden=!me;if(me)fillPref();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+$('acct').onclick=openDlg;$('dx').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
+function passo(n){$('lstep1').hidden=n!=1;$('lstep2').hidden=n!=2}
+async function enviar(){const email=$('le').value.trim().toLowerCase();
+ try{await acct.pedirLink(email);$('lto').textContent=email;$('lto2').textContent=email;$('ldemomail').hidden=BASE!=null;passo(2);cool=Date.now()+60000;tick()}
+ catch(err){toast('Não foi possível enviar o link','Tente de novo em alguns instantes.')}}
+function tick(){const s=Math.ceil((cool-Date.now())/1000),b=$('lre');b.disabled=s>0;b.textContent=s>0?`Reenviar em ${s}s`:'Reenviar link';if(s>0)setTimeout(tick,1000)}
+fl.addEventListener('submit',e=>{e.preventDefault();enviar()});
+$('lre').onclick=()=>{if(Date.now()>=cool)enviar()};
+$('lback').onclick=()=>passo(1);
+$('lopen').onclick=async()=>{me=await acct.entrarDemo($('lto').textContent);pref=await acct.load(me);acctUI();passo(1);fl.hidden=true;fp.hidden=false;fillPref();render();toast('Você entrou',me)};
+$('pout').onclick=async()=>{try{await acct.sair()}catch(e){}me=pref=null;sent={};acctUI();dlg.close();render()};
+$('pdel').onclick=async()=>{const b=$('pdel');if(!delArm){delArm=true;b.textContent='Clique de novo para excluir a conta e as preferências';setTimeout(()=>{delArm=false;b.textContent='Excluir minha conta'},6000);return}
+ try{await acct.excluir();me=pref=null;sent={};acctUI();dlg.close();render();toast('Conta excluída','Seu e-mail e suas preferências foram apagados.')}catch(err){toast('Não foi possível excluir',String(err.message).slice(0,120))}};
+function acctUI(){$('acctxt').textContent=me?'Meus avisos':'Entrar'}
+function fillPref(){
+ $('pme').textContent=me;$('pmail').value=pref.email||me;
+ $('pdocs').innerHTML=Object.entries(DOCS).map(([k,v])=>`<button type="button" class="opt ${pref.docs.includes(k)?'on':''}" data-d="${k}" aria-pressed="${pref.docs.includes(k)}">${v}</button>`).join('');
+ $('pufs').innerHTML=Object.entries(REG).map(([n,l])=>`<div><b>${n} <button type="button" class="rg" data-rg="${n}">marcar região</button></b>${l.split(' ').map(u=>`<button type="button" class="uf ${pref.ufs.includes(u)?'on':''}" data-u="${u}" title="${UF[u]}" aria-pressed="${pref.ufs.includes(u)}">${u}</button>`).join('')}</div>`).join('');
+ $('plv').innerHTML=LVL.map(([k,t,ss])=>`<label class="tg"><input type="checkbox" data-l="${k}" ${pref.lv.includes(k)?'checked':''}> <span><span class="dot" style="background:${ST[ss[0]].c}"></span>${t}</span></label>`).join('');
+ $('pdur').value=String(pref.dur);$('pok').checked=pref.ok;$('pday').checked=pref.day;$('pquiet').checked=pref.quiet;
+ $('pmsg').textContent='';drawPv();drawLog()}
+function readPref(){pref.email=$('pmail').value.trim();pref.lv=[...$('plv').querySelectorAll('input:checked')].map(i=>i.dataset.l);pref.dur=+$('pdur').value;pref.ok=$('pok').checked;pref.day=$('pday').checked;pref.quiet=$('pquiet').checked}
+fp.addEventListener('click',e=>{const d=e.target.closest('[data-d]'),u=e.target.closest('[data-u]'),g=e.target.closest('[data-rg]');
+ if(d){const k=d.dataset.d;pref.docs=pref.docs.includes(k)?pref.docs.filter(x=>x!=k):[...pref.docs,k]}
+ else if(u){const k=u.dataset.u;pref.ufs=pref.ufs.includes(k)?pref.ufs.filter(x=>x!=k):[...pref.ufs,k]}
+ else if(g){const v=g.dataset.rg;pref.ufs=v=='all'?[...U]:v=='none'?[]:[...new Set([...pref.ufs,...REG[v].split(' ')])]}
+ else return;readPref();fillPref()});
+fp.addEventListener('change',()=>{readPref();drawPv()});
+fp.addEventListener('submit',async e=>{e.preventDefault();readPref();
+ if(!pref.docs.length||!pref.ufs.length){$('pmsg').textContent='Escolha ao menos um documento e um estado.';return}
+ try{await acct.save(pref);dlg.close();render();toast('Preferências salvas',`Avisos de ${pref.ufs.length} ${pref.ufs.length>1?'estados':'estado'} em ${pref.docs.map(d=>DOCS[d]).join(', ')} para ${pref.email}.`)}catch(err){$('pmsg').textContent='Erro ao salvar: '+err.message}});
+const lvOf=s=>LVL.find(([,,ss])=>ss.includes(s));
+const quietNow=()=>{const h=new Date().getHours();return h>=22||h<7};
+function mailText(d,u,p,dur,back){const a=authOf(d,u);
+ return back?{s:`[Monitor] ${DOCS[d]} em ${u} voltou ao normal`,b:`O serviço de ${DOCS[d]} em ${UF[u]} (${a}) voltou a responder normalmente às ${hm(p.t)}.`}
+ :{s:`[Monitor] ${ST[p.s].t} na ${DOCS[d]} em ${u} há ${dur} min`,b:`${UF[u]} · ${a}${p.msg?' · '+p.msg:''}. Tempo de resposta: ${p.s=='erro'||p.s=='agendado'?'—':fmt(p.ms)}. Detectado às ${hm(p.t-dur*60000)}.`}}
+function drawPv(){if(!pref)return;const d=pref.docs[0]||'NFe',u=pref.ufs[0]||'SP',p={t:Date.now(),s:'erro',ms:0,msg:'HTTP 503 - Service Unavailable'},m=mailText(d,u,p,Math.max(pref.dur,1));
+ $('ppv').innerHTML=`<small>Para: ${esc(pref.email||me)}</small><b>${esc(m.s)}</b>${esc(m.b)}<br><small>Exemplo. Você recebe um e-mail por incidente${pref.ok?', e outro quando normalizar':''}.</small>`}
+function drawLog(){if(!pref)return;$('plog').innerHTML=pref.log.length?pref.log.slice(0,12).map(x=>`<li><time>${hm(x.t)}</time>${esc(x.s)}</li>`).join(''):'<li class="muted">Nenhum aviso ainda.</li>'}
+function toast(a,b){const el=$('toast');el.innerHTML=`<b>${esc(a)}</b>${esc(b||'')}`;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,6000)}
+/* regra de disparo: mesma lógica que o servidor vai usar */
+function checkAlerts(){if(!pref||at!=null||ENV!='producao')return;
+ for(const d of pref.docs)for(const u of pref.ufs){const p=cur(d,u),L=lvOf(p.s),k=d+'|'+u;
+  if(L&&pref.lv.includes(L[0])){const s0=since(d,u),dur=Math.round((p.t-s0)/60000);
+   if(sent[k]!=s0&&dur>=pref.dur&&!(pref.quiet&&quietNow()&&L[0]!='crit')){sent[k]=s0;const m=mailText(d,u,p,Math.max(dur,1));pref.log.unshift({t:p.t,s:m.s});pref.log.length=Math.min(pref.log.length,30);acct.save(pref);toast(BASE!=null?'Aviso enviado por e-mail':'Aviso (demonstração)',m.s)}}
+  else if(sent[k]&&ST[p.s].v==0){delete sent[k];if(pref.ok){const m=mailText(d,u,p,0,true);pref.log.unshift({t:p.t,s:m.s});acct.save(pref);toast(BASE!=null?'Aviso enviado por e-mail':'Aviso (demonstração)',m.s)}}}
+ if(dlg.open&&!fp.hidden)drawLog()}
+(async()=>{const e=await acct.sessao();if(e){me=e;pref=await acct.load(e);acctUI();render()}})();
+/* ===== seu estado (localização) =====
+   Ordem: 1) estado escolhido antes (fica neste navegador)  2) estados que a pessoa monitora (logada)
+          3) palpite pelo IP feito pelo nosso servidor, sem pedir permissão: GET {base}/api/onde -> {"uf":"SP"}
+          4) botão "Usar minha localização": a coordenada vira estado AQUI, com os contornos do mapa; nada é enviado. */
+let meu=LS.get('mon:uf'),meuFonte=meu?'escolhido':null;
+function setMeu(u,fonte){if(!UF[u])return;meu=u;meuFonte=fonte;LS.set('mon:uf',u);render()}
+function ufDoPonto(lat,lon){const x=(lon+74)*Math.cos(15*Math.PI/180)*20,y=(6-lat)*20,pt=svg.createSVGPoint();pt.x=x;pt.y=y;
+ return U.find(u=>{try{return document.getElementById('p-'+u).isPointInFill(pt)}catch(e){return false}})}
+function usarLocal(){if(!navigator.geolocation){toast('Localização indisponível','Este navegador não oferece localização.');return}
+ navigator.geolocation.getCurrentPosition(p=>{const u=ufDoPonto(p.coords.latitude,p.coords.longitude);
+   if(u){setMeu(u,'localização');pick(u,true);toast('Seu estado: '+UF[u],'Usamos a localização só para escolher o estado; ela não foi enviada a ninguém.')}
+   else toast('Fora do mapa','Sua localização parece estar fora do Brasil. Escolha o estado no mapa.')},
+  e=>toast('Localização não permitida',e.code==1?'Tudo bem: escolha o estado no mapa ou na busca.':'Não foi possível obter a localização agora. Na versão publicada do site (com HTTPS) ela funciona.'),
+  {enableHighAccuracy:false,timeout:8000,maximumAge:600000})}
+$('geo1').onclick=usarLocal;
+function meuCard(){const u=meu||(pref&&pref.ufs[0]);
+ if(!u)return `<div class="meu"><b>Veja primeiro o seu estado</b><small>Use a localização do navegador ou clique no seu estado no mapa.</small><div class="row"><button class="opt geo" data-geo>📍 Usar minha localização</button></div></div>`;
+ const p=cur(doc,u);return `<div class="meu"><small>Seu estado${meuFonte=='ip'?' (aproximado)':''}</small><b>${UF[u]} · ${DOCS[doc]} <span class="chip" style="background:${ST[p.s].c};font-size:12px;padding:2px 8px">${ST[p.s].t}</span></b><small>${esc(authOf(doc,u))} · ${p.s=='agendado'?'manutenção programada':p.s=='semdados'?'aguardando dados':fmt(p.ms)} · desde ${hm(since(doc,u))}</small><div class="row"><button class="opt" data-u="${u}">Ver detalhes</button><button class="opt geo" data-geo>📍 Atualizar pela localização</button></div></div>`}
+right.addEventListener('click',e=>{if(e.target.closest('[data-geo]'))usarLocal()});
+const pick0=pick;pick=(u,fz)=>{pick0(u,fz);if(meuFonte!='localização'&&meuFonte!='ip')LS.set('mon:uf',u),meu=u,meuFonte='escolhido'};
+(async()=>{if(meu||BASE==null)return;try{const j=await api('/api/onde');if(j&&UF[j.uf]&&!meu){meu=j.uf;meuFonte='ip';render()}}catch(e){}})();
+
+/* ===== o que fazer agora (informação, não venda) ===== */
+function oQueFazer(p){if(ST[p.s].v<2||p.s=='agendado')return '';const grave=ST[p.s].v>=4;
+ const L=(()=>{try{return window.MONITOR_LINKS||{}}catch(e){return{}}})();
+ return `<div class="todo"><h4>O que fazer agora</h4><ol>${grave?`
+  <li>Confira no mapa se o problema é só neste estado ou no autorizador inteiro (${esc(authOf(doc,sel))}).</li>
+  <li>Evite reenviar a mesma nota várias vezes: isso não acelera a SEFAZ e pode gerar bloqueio por consumo excessivo.</li>
+  <li>Se durar mais de 15 minutos, veja se o seu sistema emissor oferece emissão em contingência e siga a orientação dele ou do seu contador.</li>
+  <li>Ative um aviso em "Meus avisos" para saber quando normalizar.</li>`:`
+  <li>Lentidão costuma passar em poucos minutos; aguarde antes de reenviar.</li>
+  <li>Se o seu sistema der timeout, aumente o tempo de espera dele em vez de repetir o envio.</li>`}</ol>
+  ${L.contingencia?`<small><a href="${esc(L.contingencia)}" style="color:var(--ink)">Guia: como funciona a contingência</a></small>`:''}
+  <small>Informação de caráter geral. Este monitor é independente e não é um canal oficial da SEFAZ.</small></div>`}
+
+/* ===== sobre e privacidade ===== */
+const INFO={sobre:['Sobre o monitor',`<p>O Monitor Fiscal acompanha, de poucos em poucos minutos, se os serviços de documentos fiscais eletrônicos (NF-e, NFC-e, CT-e, MDF-e e NFS-e Nacional) estão respondendo, e mostra a situação de cada estado no mapa.</p>
+ <p>É um serviço <b>informativo, gratuito e independente</b>. Não é um canal oficial da SEFAZ, da Receita Federal ou de qualquer órgão público. A consulta usa o serviço público de status de cada autorizador; ele indica se o serviço está no ar, mas não garante que toda emissão vai funcionar.</p>
+ <p>O site é mantido com anúncios discretos, identificados como "Publicidade". Nenhum anúncio altera a informação mostrada no mapa.</p>`],
+ privacidade:['Privacidade',`<p><b>Sem conta:</b> o site guarda neste navegador só o seu estado preferido e as opções do mapa. Nada disso é enviado a nós.</p>
+ <p><b>Localização:</b> só é usada se você clicar em "Usar minha localização". A coordenada é convertida em estado no próprio navegador e não é enviada nem guardada.</p>
+ <p><b>Avisos por e-mail:</b> guardamos apenas o seu e-mail e as preferências que você escolher, para enviar os avisos. Você pode parar de receber ou excluir a conta a qualquer momento em "Meus avisos".</p>
+ <p><b>Anúncios:</b> quando ativos, são fornecidos pelo Google, que pode usar cookies para exibir publicidade. Você pode gerenciar isso nas configurações de anúncios da sua conta Google.</p>`]};
+const dinfo=$('dinfo');document.querySelector('.inst').addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;const[h,c]=INFO[b.dataset.info];$('dit').textContent=h;$('dib').innerHTML=c;try{dinfo.showModal()}catch(err){dinfo.setAttribute('open','')}});
+$('dix').onclick=()=>dinfo.close();dinfo.addEventListener('click',e=>{if(e.target==dinfo)dinfo.close()});
+try{const L=window.MONITOR_LINKS||{};if(L.guias){$('lk-guias').href=L.guias;$('lk-guias').hidden=false}if(L.contato){$('lk-contato').href=L.contato;$('lk-contato').hidden=false}}catch(e){}
+
+/* ===== publicidade: só aparece se configurada no site publicado =====
+   window.MONITOR_ADS={client:'ca-pub-XXXXXXXX',slots:{lateral:'1111111111',painel:'2222222222'}} */
+const ADS=(()=>{try{return window.MONITOR_ADS||null}catch(e){return null}})();
+function fillAd(box,slot){if(!ADS||!slot||box.dataset.on)return;box.dataset.on=1;box.innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
+if(ADS&&ADS.client){const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADS.client);s.crossOrigin='anonymous';document.head.appendChild(s);
+ const al=$('ad-lateral');al.hidden=false;fillAd(al.querySelector('.adbox'),ADS.slots&&ADS.slots.lateral)}
+function adsPainel(){if(!ADS||!ADS.client)return;const a=right.querySelector('[data-ad="painel"]');if(a){a.hidden=false;fillAd(a.querySelector('.adbox'),ADS.slots&&ADS.slots.painel)}}
+
+/* ===== abrir o status.json gerado pelo coletor ===== */
+$('fjson').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('paste').value=await f.text();$('apply').click();e.target.value='';toast('status.json aberto',$('msg').textContent)});
+
+document.querySelector('.envtab').addEventListener('click',e=>{const b=e.target.closest('[data-env]');if(!b||b.dataset.env==ENV)return;
+ ENV=b.dataset.env;useEnv(ENV);at=null;stopPlay();
+ document.querySelectorAll('.envtab button').forEach(x=>{const on=x.dataset.env==ENV;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});render()});
+render();pull();
+setInterval(()=>{if(live&&!document.hidden){if(API){if(Date.now()-(window._lp||0)>=60000){window._lp=Date.now();pull()}return}step(Date.now());if(at!=null&&!playing)at=Math.max(0,at-1);render()}},TICK);
+}
+</script>
+</body>
+</html>
