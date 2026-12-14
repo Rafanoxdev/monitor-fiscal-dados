@@ -1,12 +1,12 @@
 {
- "atualizado": "2026-12-14T21:49:37+00:00",
+ "atualizado": "2026-12-14T21:54:37+00:00",
  "principal": "producao",
  "fonte": "portais nacionais",
  "verificado_portal": {
-  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 18:48:54 - WebServices Versão 4.00",
-  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 14/12/2026 18:49:39"
+  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 14/12/2026 18:54:11"
  },
  "falhas": {
+  "nfe-producao": "nfe-producao: Não achei a tabela de disponibilidade em https://www.nfe.fazenda.gov.br/portal/disponibilidade.aspx?versao=0.00&tipoConteudo=Skeuqr8PQBY=",
   "nfe-homologacao": "nfe-homologacao: o portal não atualiza desde 03/12/2026 10:21"
  },
  "producao": {
