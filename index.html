@@ -20,7 +20,7 @@ button{cursor:pointer;border:0;background:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>window.MONITOR_API='https://raw.githubusercontent.com/Rafanoxdev/monitor-fiscal-dados/main/status.json';window.MONITOR_SO_REAL=true;</script>
-<style>#acct{display:none!important}#s-dados details{display:none!important}#simb{display:none!important}</style>
+<style>#acct{display:none!important}#s-dados details{display:none!important}#simb{display:none!important}.envtab button[hidden]{display:none}</style>
 </head>
 <body>
 
@@ -127,7 +127,7 @@ textarea{width:100%;min-height:110px;background:var(--sea);border:1px solid var(
   </section>
   <div class="ad" id="ad-lateral" hidden><span>Publicidade</span><div class="adbox"></div></div>
   <nav class="inst" aria-label="Institucional"><button data-info="sobre">Sobre o monitor</button><button data-info="privacidade">Privacidade</button><a id="lk-guias" href="#" hidden>Guias</a><a id="lk-contato" href="#" hidden>Contato</a></nav>
-  <p class="muted" style="font-size:12px;margin-top:12px">Dados coletados automaticamente do serviço público de status de cada autorizador. Divisão por autorizador conferida em dezembro de 2026 no Portal Nacional da NF-e. NFS-e: Sefin Nacional e ADN são únicos para o país; o status por estado soma os sistemas próprios dos municípios.</p>
+  <p class="muted" style="font-size:12px;margin-top:12px">Dados coletados automaticamente de fontes públicas (Portal Nacional da NF-e e serviços de status dos autorizadores). Serviço independente, não oficial. NFS-e: Sefin Nacional e ADN são únicos para o país; o status por estado soma os sistemas próprios dos municípios.</p>
  </div>
 </aside>
 
@@ -355,7 +355,7 @@ const hms=t=>new Date(t).toLocaleTimeString('pt-BR');
 const dt=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=(a,b)=>a+Math.random()*(b-a);
-const fmt=ms=>ms>=1000?(ms/1000).toFixed(1).replace('.',',')+' s':Math.round(ms)+' ms';
+const fmt=ms=>ms==null?'—':ms>=1000?(ms/1000).toFixed(1).replace('.',',')+' s':Math.round(ms)+' ms';
 const pct=v=>Number.isFinite(v)?v.toFixed(1).replace('.',',')+'%':'—';
 const MSG={erro:['cStat 108 - Serviço paralisado momentaneamente','cStat 109 - Serviço paralisado sem previsão','HTTP 503 - Service Unavailable','Falha na conexão SSL com o autorizador'],timeout:['Timeout: sem resposta em 5000 ms']};
 
@@ -400,7 +400,7 @@ function stepEnv(t){
   const h=H[d+':'+u]||(H[d+':'+u]=[]),p=h[h.length-1];
   if(p&&p.s!='semdados'&&ST[p.s].v!=ST[s].v)feed.unshift({t,d,u,a:p.s,b:s});
   if(!e&&!REAL&&s!='agendado'&&s!='erro'&&s!='timeout')tmed=Math.max(1,Math.round(ms/1000*R(.8,1.4)));
-  h.push({t,ms:Math.round(ms),s,msg,tmed,obs});if(h.length>N)h.shift();
+  h.push({t,ms:ms==null?null:Math.round(ms),s,msg,tmed,obs});if(h.length>N)h.shift();
  }
  for(const [n] of NAT){if(n=='Sefin Nacional'){const o=auth('NFSe',n);NS[n]=REAL?'semdados':o.inc?o.inc.k:'normal';continue}
   const o=auth('NFSe',n);if(o.t!==t){o.t=t;if(o.inc&&--o.inc.n<=0)o.inc=null;if(!o.inc&&Math.random()<.01)o.inc={k:Math.random()<.6?'lento':'erro',n:Math.round(R(2,8))}}NS[n]=REAL?'semdados':o.inc?o.inc.k:'normal'}
@@ -436,16 +436,16 @@ const riskC=v=>`hsl(${Math.max(0,140-140*Math.min(1,v/.3))} 62% 47%)`;
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 /* dados reais: quando a página estiver no seu servidor, defina window.MONITOR_API (ou ?api=) com a URL do JSON */
 let API='';try{API=window.MONITOR_API||new URLSearchParams(location.search).get('api')||''}catch(e){}
-let real=null,arq=null;
+let real=null,arq=null,fonte='';
 function lerJSON(j){const out={},n={c:0};
  const um=o=>{const x={};for(const d in o){if(!DOCS[d])continue;x[d]={};for(const u in o[d]){const v=o[d][u];if(!UF[u]||!v||!ST[v.status])continue;
-  x[d][u]={status:v.status,ms:Math.max(0,Number(v.ms)||0),msg:String(v.msg||'').slice(0,160),tmed:Number.isFinite(+v.tmed)&&v.tmed!==null&&v.tmed!==''?+v.tmed:null,obs:String(v.obs||'').slice(0,200)};n.c++}}return x};
+  x[d][u]={status:v.status,ms:v.ms==null||v.ms===''?null:Math.max(0,Number(v.ms)||0),msg:String(v.msg||'').slice(0,160),tmed:Number.isFinite(+v.tmed)&&v.tmed!==null&&v.tmed!==''?+v.tmed:null,obs:String(v.obs||'').slice(0,200)};n.c++}}return x};
  if(j.producao||j.homologacao){for(const e in ENVS)out[e]=j[e]?um(j[e]):{}}else{out.producao=um(j);out.homologacao={}}
  return{out,n:n.c}}
 function aplicar(out){for(const e in ENVS)STO[e].ext=out[e]||{};useEnv(ENV)}
 async function pull(){if(!API)return;try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();
  if(j.atualizado&&j.atualizado===arq){real=Date.now();return}
- const{out}=lerJSON(j);aplicar(out);arq=j.atualizado||new Date().toISOString();real=Date.now();step(Date.now());render()}catch(e){real=null;render()}}
+ fonte=typeof j.fonte=='string'?j.fonte.slice(0,80):'';const{out}=lerJSON(j);aplicar(out);arq=j.atualizado||new Date().toISOString();real=Date.now();step(Date.now());render()}catch(e){real=null;render()}}
 const idx=()=>at==null?N-1:at;
 const cur=(d,u)=>H[d+':'+u][idx()];
 const hist=(d,u)=>H[d+':'+u].slice(0,idx()+1);
@@ -529,6 +529,7 @@ function paint(){
  if(sel)svg.insertBefore(document.getElementById('p-'+sel),svg.querySelector('text,line'));
 }
 function render(){
+ if(REAL){const hb=document.querySelector('.envtab [data-env=homologacao]');if(hb){const temH=Object.keys(STO.homologacao.ext).length>0;hb.hidden=!temH;if(!temH&&ENV=='homologacao'){ENV='producao';useEnv(ENV)}}}
  if(REAL){const tem=d=>d=='NFe'||Object.values(STO).some(s=>s.ext[d]&&Object.keys(s.ext[d]).length);docs.querySelectorAll('button').forEach(b=>b.hidden=!tem(b.dataset.v));if(!tem(doc))doc='NFe'}
  docs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==doc));
  modes.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==mode));
@@ -536,7 +537,7 @@ function render(){
  liveB.classList.toggle('off',!live);document.getElementById('livetxt').textContent=live?'Ao vivo':'Pausado';
  const ps=U.map(u=>[u,cur(doc,u)]),cnt={};for(const k in ST)cnt[k]=0;ps.forEach(([,p])=>cnt[p.s]++);
  const tnow=ps[0][1].t;
- document.getElementById('upd').textContent=REAL?(arq?`Dados de ${hms(Date.parse(arq))}`+(Date.now()-Date.parse(arq)>15*60e3?' · sem atualização recente':'')+' · '+ENVS[ENV]+' · atualiza a cada 3 min':'Aguardando os primeiros dados do coletor · '+ENVS[ENV]):`Verificação de ${hms(tnow)} · consulta a cada ${TICK/1000} s · `+ENVS[ENV]+' · '+(real?'dados reais de '+API.replace(/^https?:\/\//,'').split('/')[0]:arq?'dados do coletor ('+hm(arq)+'); estados sem dado seguem simulados':API?'API sem resposta, exibindo simulação':'dados simulados');
+ document.getElementById('upd').textContent=REAL?(arq?`Dados de ${hms(Date.parse(arq))}`+(Date.now()-Date.parse(arq)>15*60e3?' · sem atualização recente':'')+' · '+ENVS[ENV]+(fonte?' · fonte: '+fonte:'')+' · atualiza a cada 3 min':'Aguardando os primeiros dados do coletor · '+ENVS[ENV]):`Verificação de ${hms(tnow)} · consulta a cada ${TICK/1000} s · `+ENVS[ENV]+' · '+(real?'dados reais de '+API.replace(/^https?:\/\//,'').split('/')[0]:arq?'dados do coletor ('+hm(arq)+'); estados sem dado seguem simulados':API?'API sem resposta, exibindo simulação':'dados simulados');
  /* incidentes agrupados por autorizador */
  const inc={};ps.forEach(([u,p])=>{if(ST[p.s].v<2)return;const a=doc=='NFSe'&&!auth('NFSe','Sefin Nacional').inc?'Sistemas próprios municipais':authOf(doc,u),k=a+'|'+p.s;(inc[k]=inc[k]||{a,s:p.s,u:[],t:Infinity}).u.push(u);inc[k].t=Math.min(inc[k].t,since(doc,u))});
  const il=Object.values(inc).sort((x,y)=>ST[y.s].v-ST[x.s].v||y.u.length-x.u.length);
@@ -546,7 +547,7 @@ function render(){
  document.getElementById('headline').textContent=(ENV=='producao'?'':'Homologação · ')+(ps.every(([,p])=>p.s=='semdados')?`${DOCS[doc]}: aguardando os primeiros dados`:mode=='risco'?`${DOCS[doc]}: risco maior em ${rk3[0][0]}`:!nb?`${DOCS[doc]} normal nos 27 estados`
   :big?`${DOCS[doc]}: ${big.a} ${ST[big.s].t.toLowerCase()}, ${big.u.length} estados afetados`
   :`${DOCS[doc]}: ${nb} ${nb>1?'estados':'estado'} em alerta`);
- const okm=ps.filter(([,p])=>p.s!='semdados'&&ST[p.s].v!=1&&ST[p.s].v<4).map(([,p])=>p.ms),avg=okm.length?okm.reduce((a,b)=>a+b,0)/okm.length:0,av=(()=>{const v=U.map(u=>avail(doc,u)).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN})();
+ const okm=ps.filter(([,p])=>p.s!='semdados'&&ST[p.s].v!=1&&ST[p.s].v<4).map(([,p])=>p.ms).filter(v=>v!=null),avg=okm.length?okm.reduce((a,b)=>a+b,0)/okm.length:0,av=(()=>{const v=U.map(u=>avail(doc,u)).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN})();
  document.getElementById('hsub').textContent=(at==null?'':`Revendo ${hms(tnow)} · `)+`${cnt.normal} de 27 normais · tempo médio ${okm.length?fmt(avg):'—'} · disponibilidade ${pct(av)}`;
  paint();
  /* legenda */
@@ -577,13 +578,13 @@ function alerts(il,cnt){
  +`<div class="fd"><h3>Mudanças de status</h3><ul>${f.length?f.map(x=>`<li><time>${hm(x.t)}</time><span><b>${x.u.length>3?authOf(doc,x.u[0])+' ('+x.u.length+' estados)':x.u.join(', ')}</b><span class="dot" style="background:${ST[x.a].c}"></span>${ST[x.a].t} → <span class="dot" style="background:${ST[x.b].c}"></span>${ST[x.b].t}</span></li>`).join(''):'<li><time></time><span class="muted">Nenhuma mudança recente.</span></li>'}</ul></div><div class="fd"><div class="ad" data-ad="painel" hidden><span>Publicidade</span><div class="adbox"></div></div></div>`;
 }
 function detail(){
- const h=hist(doc,sel),p=h[h.length-1],a=authOf(doc,sel),okh=h.filter(x=>x.s!='semdados'&&x.s!='agendado'&&x.s!='erro'&&x.s!='timeout'),n=U.filter(u=>authOf(doc,u)==a).length;
+ const h=hist(doc,sel),p=h[h.length-1],a=authOf(doc,sel),okh=h.filter(x=>x.ms!=null&&x.s!='semdados'&&x.s!='agendado'&&x.s!='erro'&&x.s!='timeout'),n=U.filter(u=>authOf(doc,u)==a).length;
  const sch=SCH.filter(x=>x.d==doc&&x.a==a),er=h.filter(x=>x.s=='erro'||x.s=='timeout').reverse().slice(0,8);
  return `<div class="det"><button class="back" id="back">← Alertas ativos</button>
  <div class="dh"><h2 id="dname">${UF[sel]}</h2><span class="chip" style="background:${ST[p.s].c}">${ST[p.s].t}</span></div>
  <p id="dauth">${DOCS[doc]} · ${doc=='NFSe'?'plataforma':'autorizador'} ${esc(a)}${n>1?' · atende '+n+' estados':''}</p>
  <p class="note" style="margin-top:6px">Status do serviço de consulta da SEFAZ. Ele pode ficar verde enquanto a emissão (autorização) oscila; o tempo médio informado pela SEFAZ (tMed) ajuda a perceber isso.</p>
- ${p.obs?`<p class="note" style="color:var(--ink)"><b>Observação da SEFAZ:</b> ${esc(p.obs)}</p>`:''}
+ ${REAL&&p.msg&&p.s!=='semdados'?`<p class="note" style="color:var(--ink)"><b>Situação informada:</b> ${esc(p.msg)}</p>`:''}${p.obs&&!/:\s*-\s*$/.test(p.obs)?`<p class="note" style="color:var(--ink)"><b>Observação:</b> ${esc(p.obs)}</p>`:''}
  <div class="figs"><div><b>${p.s=='agendado'||p.s=='semdados'?'—':fmt(p.ms)}</b><span>nossa consulta</span></div><div><b>${p.tmed!=null?p.tmed+' s':'—'}</b><span>tMed da SEFAZ</span></div><div><b>${pct(avail(doc,sel))}</b><span>disponível</span></div></div>
  ${doc=='NFSe'&&!REAL?(()=>{const m=adh(sel),L=LOC[sel]&&LOC[sel].inc;return `<h4 style="margin-top:0">Municípios de ${UF[sel]} <span class="src">adesão simulada</span></h4>
   <div class="figs" style="margin-top:6px"><div><b>${MUN[sel]}</b><span>municípios</span></div><div><b>${m.e}</b><span>emissor nacional</span></div><div><b>${m.p}</b><span>sistema próprio</span></div></div>
