@@ -1,8 +1,8 @@
 {
- "atualizado": "2026-12-14T10:38:51+00:00",
+ "atualizado": "2026-12-14T10:43:51+00:00",
  "principal": "producao",
  "fonte": "portal_nacional",
- "verificado_portal": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 07:37:55 - WebServices Versão 4.00",
+ "verificado_portal": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 07:43:41 - WebServices Versão 4.00",
  "producao": {
   "NFe": {
    "AM": {
@@ -36,10 +36,10 @@
     "retorno": ""
    },
    "MG": {
-    "status": "lento",
-    "nivel": 2,
+    "status": "normal",
+    "nivel": 1,
     "ms": null,
-    "msg": "Autorização: amarela · Status do serviço: amarela (Portal Nacional)",
+    "msg": "Autorização: verde · Status do serviço: verde (Portal Nacional)",
     "autorizador": "SEFAZ MG",
     "tmed": null,
     "obs": "Tempo médio no portal: -",
