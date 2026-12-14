@@ -1,8 +1,8 @@
 {
- "atualizado": "2026-12-14T03:13:51+00:00",
+ "atualizado": "2026-12-14T03:18:51+00:00",
  "principal": "producao",
  "fonte": "portal_nacional",
- "verificado_portal": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 00:12:20 - WebServices Versão 4.00",
+ "verificado_portal": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 00:18:28 - WebServices Versão 4.00",
  "producao": {
   "NFe": {
    "AM": {
@@ -79,7 +79,7 @@
     "status": "lento",
     "nivel": 2,
     "ms": null,
-    "msg": "Autorização: verde · Status do serviço: amarela (Portal Nacional)",
+    "msg": "Autorização: amarela · Status do serviço: amarela (Portal Nacional)",
     "autorizador": "SEFAZ PR",
     "tmed": null,
     "obs": "Tempo médio no portal: -",
