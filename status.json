@@ -1,10 +1,10 @@
 {
- "atualizado": "2026-12-14T18:34:37+00:00",
+ "atualizado": "2026-12-14T18:39:37+00:00",
  "principal": "producao",
  "fonte": "portais nacionais",
  "verificado_portal": {
-  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 15:34:01 - WebServices Versão 4.00",
-  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 14/12/2026 15:33:13"
+  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 14/12/2026 15:39:21 - WebServices Versão 4.00",
+  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 14/12/2026 15:38:07"
  },
  "falhas": {
   "nfe-homologacao": "nfe-homologacao: o portal não atualiza desde 03/12/2026 10:21"
@@ -102,10 +102,10 @@
     "retorno": ""
    },
    "SP": {
-    "status": "lento",
-    "nivel": 2,
+    "status": "erro",
+    "nivel": 5,
     "ms": null,
-    "msg": "Autorização: amarela · Status do serviço: amarela (portal nacional)",
+    "msg": "Autorização: amarela · Status do serviço: vermelha (portal nacional)",
     "autorizador": "SEFAZ SP",
     "tmed": null,
     "obs": "",
@@ -334,10 +334,10 @@
     "retorno": ""
    },
    "SP": {
-    "status": "lento",
-    "nivel": 2,
+    "status": "erro",
+    "nivel": 5,
     "ms": null,
-    "msg": "Autorização: amarela · Status do serviço: amarela (portal nacional)",
+    "msg": "Autorização: vermelha · Status do serviço: vermelha (portal nacional)",
     "autorizador": "SEFAZ SP",
     "tmed": null,
     "obs": "",
@@ -524,30 +524,30 @@
     "retorno": ""
    },
    "AP": {
-    "status": "lento",
-    "nivel": 2,
+    "status": "erro",
+    "nivel": 5,
     "ms": null,
-    "msg": "Autorização: amarela · Status do serviço: amarela (portal nacional)",
+    "msg": "Autorização: vermelha · Status do serviço: vermelha (portal nacional)",
     "autorizador": "SVSP",
     "tmed": null,
     "obs": "",
     "retorno": ""
    },
    "PE": {
-    "status": "lento",
-    "nivel": 2,
+    "status": "erro",
+    "nivel": 5,
     "ms": null,
-    "msg": "Autorização: amarela · Status do serviço: amarela (portal nacional)",
+    "msg": "Autorização: vermelha · Status do serviço: vermelha (portal nacional)",
     "autorizador": "SVSP",
     "tmed": null,
     "obs": "",
     "retorno": ""
    },
    "RR": {
-    "status": "lento",
-    "nivel": 2,
+    "status": "erro",
+    "nivel": 5,
     "ms": null,
-    "msg": "Autorização: amarela · Status do serviço: amarela (portal nacional)",
+    "msg": "Autorização: vermelha · Status do serviço: vermelha (portal nacional)",
     "autorizador": "SVSP",
     "tmed": null,
     "obs": "",
