@@ -1,10 +1,10 @@
 {
- "atualizado": "2026-12-15T14:09:38+00:00",
+ "atualizado": "2026-12-15T14:11:39+00:00",
  "principal": "producao",
  "fonte": "portais nacionais",
  "verificado_portal": {
-  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 15/12/2026 11:08:44 - WebServices Versão 4.00",
-  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 15/12/2026 11:09:34"
+  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 15/12/2026 11:10:54 - WebServices Versão 4.00",
+  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 15/12/2026 11:11:34"
  },
  "falhas": {
   "nfe-homologacao": "nfe-homologacao: o portal não atualiza desde 03/12/2026 10:21"
@@ -552,6 +552,598 @@
     "tmed": null,
     "obs": "",
     "retorno": ""
+   }
+  },
+  "NFSe": {
+   "AC": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "AL": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "AM": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "AP": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "BA": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "CE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "DF": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "ES": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "GO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "MA": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "MG": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "MS": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "MT": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PA": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PB": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PI": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PR": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RJ": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RN": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RR": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RS": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "SC": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "SE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "SP": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "TO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 161,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (161 ms) · ADN: normal (257 ms) · Emissor Web: normal (170 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   }
+  }
+ },
+ "homologacao": {
+  "NFSe": {
+   "AC": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "AL": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "AM": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "AP": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "BA": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "CE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "DF": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "ES": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "GO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "MA": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "MG": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "MS": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "MT": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PA": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PB": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PI": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "PR": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RJ": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RN": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RR": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "RS": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "SC": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "SE": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "SP": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   },
+   "TO": {
+    "status": "normal",
+    "nivel": 1,
+    "ms": 189,
+    "msg": "Servidores respondendo? Sefin Nacional: normal (189 ms) · ADN: normal (143 ms) · Emissor Web: normal (277 ms)",
+    "autorizador": "Sefin Nacional",
+    "tmed": null,
+    "obs": "",
+    "retorno": ""
+   }
+  }
+ },
+ "nacional": {
+  "producao": {
+   "NFSe": {
+    "Sefin Nacional": {
+     "status": "normal",
+     "nivel": 1,
+     "ms": 161,
+     "msg": "HTTP 403"
+    },
+    "ADN": {
+     "status": "normal",
+     "nivel": 1,
+     "ms": 257,
+     "msg": "servidor pediu certificado do cliente (está no ar)"
+    },
+    "Emissor Web": {
+     "status": "normal",
+     "nivel": 1,
+     "ms": 170,
+     "msg": "HTTP 302"
+    }
+   }
+  },
+  "homologacao": {
+   "NFSe": {
+    "Sefin Nacional": {
+     "status": "normal",
+     "nivel": 1,
+     "ms": 189,
+     "msg": "HTTP 403"
+    },
+    "ADN": {
+     "status": "normal",
+     "nivel": 1,
+     "ms": 143,
+     "msg": "servidor pediu certificado do cliente (está no ar)"
+    },
+    "Emissor Web": {
+     "status": "normal",
+     "nivel": 1,
+     "ms": 277,
+     "msg": "HTTP 302"
+    }
    }
   }
  }
