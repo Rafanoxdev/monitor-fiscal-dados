@@ -1,10 +1,10 @@
 {
- "atualizado": "2026-12-15T04:14:38+00:00",
+ "atualizado": "2026-12-15T04:19:38+00:00",
  "principal": "producao",
  "fonte": "portais nacionais",
  "verificado_portal": {
-  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 15/12/2026 01:14:21 - WebServices Versão 4.00",
-  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 15/12/2026 01:14:34"
+  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 15/12/2026 01:19:17 - WebServices Versão 4.00",
+  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 15/12/2026 01:19:36"
  },
  "falhas": {
   "nfe-homologacao": "nfe-homologacao: o portal não atualiza desde 03/12/2026 10:21"
@@ -22,10 +22,10 @@
     "retorno": ""
    },
    "BA": {
-    "status": "normal",
-    "nivel": 1,
+    "status": "lento",
+    "nivel": 2,
     "ms": null,
-    "msg": "Autorização: verde · Status do serviço: verde (portal nacional)",
+    "msg": "Autorização: verde · Status do serviço: amarela (portal nacional)",
     "autorizador": "SEFAZ BA",
     "tmed": null,
     "obs": "",
