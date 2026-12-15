@@ -1,10 +1,10 @@
 {
- "atualizado": "2026-12-15T10:14:38+00:00",
+ "atualizado": "2026-12-15T10:19:38+00:00",
  "principal": "producao",
  "fonte": "portais nacionais",
  "verificado_portal": {
-  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 15/12/2026 07:14:08 - WebServices Versão 4.00",
-  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 15/12/2026 07:13:41"
+  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 15/12/2026 07:19:03 - WebServices Versão 4.00",
+  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 15/12/2026 07:19:38"
  },
  "falhas": {
   "nfe-homologacao": "nfe-homologacao: o portal não atualiza desde 03/12/2026 10:21"
