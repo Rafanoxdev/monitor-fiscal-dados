@@ -1,10 +1,10 @@
 {
- "atualizado": "2026-12-15T12:29:38+00:00",
+ "atualizado": "2026-12-15T12:34:38+00:00",
  "principal": "producao",
  "fonte": "portais nacionais",
  "verificado_portal": {
-  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 15/12/2026 09:29:22 - WebServices Versão 4.00",
-  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 15/12/2026 09:29:12"
+  "nfe-producao": "Visão Geral de Disponibilidade dos Serviços - Última Verificação: 15/12/2026 09:34:25 - WebServices Versão 4.00",
+  "cte-producao": "Visão Geral de Disponibilidade dos Serviços Versão 1.00 - Última Verificação: 15/12/2026 09:34:14"
  },
  "falhas": {
   "nfe-homologacao": "nfe-homologacao: o portal não atualiza desde 03/12/2026 10:21"
@@ -102,10 +102,10 @@
     "retorno": ""
    },
    "SP": {
-    "status": "lento",
-    "nivel": 2,
+    "status": "normal",
+    "nivel": 1,
     "ms": null,
-    "msg": "Autorização: verde · Status do serviço: amarela (portal nacional)",
+    "msg": "Autorização: verde · Status do serviço: verde (portal nacional)",
     "autorizador": "SEFAZ SP",
     "tmed": null,
     "obs": "",
